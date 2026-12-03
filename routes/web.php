@@ -125,8 +125,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/pacientes/{paciente}/protesis',[ProtesisController::class, 'store'])
         ->name('protesis.store');
 
+    Route::patch('/protesis/{protesis}/costo', [ProtesisController::class, 'definirCosto'])
+        ->name('protesis.costo');
+
     Route::post('/protesis/{protesis}/seguimiento',[ProtesisController::class, 'storeSeguimiento'])
         ->name('protesis.seguimiento.store');
+
+    Route::patch('/protesis/seguimientos/{seguimiento}/firma', [ProtesisController::class, 'firmarSeguimiento'])
+        ->name('protesis.seguimiento.firma');
 
     Route::post('/protesis/{protesis}/finalizar',[ProtesisController::class, 'finalizar'])
         ->name('protesis.finalizar');

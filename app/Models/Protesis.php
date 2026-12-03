@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Model;
 
 class Protesis extends Model
@@ -15,12 +16,14 @@ class Protesis extends Model
         'fecha_inicio',
         'fecha_termino',
         'estado',
-        'observaciones'
+        'observaciones',
+        'costo_total',
     ];
 
     protected $casts = [
         'fecha_inicio' => 'date',
         'fecha_termino' => 'date',
+        'costo_total' => 'decimal:2',
     ];
 
     /* ================= RELACIONES ================= */
@@ -33,6 +36,20 @@ class Protesis extends Model
     public function seguimientos()
     {
         return $this->hasMany(ProtesisSeguimiento::class)->orderBy('fecha');
+    }
+
+    public function totalPagado(): BigDecimal
+    {
+        if ($this->relationLoaded('seguimientos')) {
+            return BigDecimal::sum('0.00', ...$this->seguimientos->pluck('pago'));
+        }
+
+        return BigDecimal::of($this->seguimientos()->reorder()->sum('pago'));
+    }
+
+    public function saldoPendiente(): ?BigDecimal
+    {
+        return BigDecimal::ofNullable($this->costo_total)?->minus($this->totalPagado());
     }
 
     /* ================= SCOPES ================= */

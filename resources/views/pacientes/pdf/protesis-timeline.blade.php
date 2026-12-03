@@ -55,11 +55,20 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
 }
 
 .timeline-item {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.timeline-detail {
     position: relative;
 }
 
-.timeline-item::before {
+.timeline-divider {
+    border: none;
+    border-top: 1px solid #bbb;
+    margin: 10px 0;
+}
+
+.timeline-detail::before {
     content: '';
     position: absolute;
     left: -8px;
@@ -142,18 +151,40 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
 <div class="timeline">
 @forelse($protesis->seguimientos as $seguimiento)
     <div class="timeline-item">
-        <span class="badge">
-             <strong>Etapa:</strong> {{ ucfirst($seguimiento->tipo_evento) }}
-        </span>
-        <div>
-             <strong>Fecha:</strong> <strong> {{ $seguimiento->fecha->format('d/m/Y') }}</strong>
-        </div>
-
-        @if($seguimiento->descripcion)
-            <div>
-                 <strong>Observaciones:</strong> {{ $seguimiento->descripcion }}
-            </div>
-        @endif
+        <table style="width:100%;border:none;border-collapse:collapse;">
+            <tr>
+                <td style="width:75%;vertical-align:top;border:none;padding-right:10px;">
+                    <div class="timeline-detail">
+                        <span class="badge">
+                            <strong>Etapa:</strong>
+                            {{ \App\Models\ProtesisSeguimiento::ETAPAS[$seguimiento->tipo_evento] ?? ucfirst($seguimiento->tipo_evento) }}
+                        </span>
+                        <div>
+                            <strong>Fecha:</strong> {{ $seguimiento->fecha->format('d/m/Y') }}
+                        </div>
+                        <div>
+                            <strong>Pago realizado:</strong> ${{ number_format($seguimiento->pago, 2) }}
+                        </div>
+                        @if($seguimiento->descripcion)
+                            <div>
+                                <strong>Observaciones:</strong> {{ $seguimiento->descripcion }}
+                            </div>
+                        @endif
+                    </div>
+                </td>
+                <td style="width:25%;border:none;text-align:center;vertical-align:top;">
+                    @if($seguimiento->firma)
+                        <strong style="font-size:9px;">Firma de conformidad</strong>
+                        <br><br>
+                        <img src="{{ $seguimiento->firma }}" alt="Firma de conformidad"
+                             style="width:120px;height:auto;border:1px solid #bbb;padding:4px;border-radius:4px;">
+                    @endif
+                </td>
+            </tr>
+        </table>
+        @unless($loop->last)
+            <hr class="timeline-divider">
+        @endunless
     </div>
 @empty
     <p class="text-muted">No hay registros de seguimiento.</p>

@@ -14,14 +14,13 @@
     $totalAplicado = 0;
     $pendiente = 0;
     $porcentaje = 0;
+    $puedeFinalizar = false;
 
     if ($limpiezaActiva) {
         $totalAplicado = $limpiezaActiva->seguimientos->sum('pago');
 
-        $pendiente = max(
-            0,
-            $limpiezaActiva->costo_total - $totalAplicado
-        );
+        $pendiente = max(0, round($limpiezaActiva->costo_total - $totalAplicado, 2));
+        $puedeFinalizar = $pendiente <= 0 && $limpiezaActiva->seguimientos->isNotEmpty();
 
         if ($limpiezaActiva->costo_total > 0) {
             $porcentaje = round(
@@ -96,7 +95,7 @@
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
                         <div>
-                            <div class="fw-semibold text-black mb-2">
+                            <div class="fw-semibold mb-2">
                                 <i class="fa-solid fa-circle-play me-1 text-success"></i>
                                 Limpieza dental en curso
                             </div>
@@ -107,33 +106,12 @@
                                     {{ $limpiezaActiva->fecha_inicio->format('d/m/Y') }}
                                 </div>
 
-                                <div>
-                                    <strong>Costo total:</strong>
-                                    ${{ number_format($limpiezaActiva->costo_total, 2) }}
-                                </div>
-
-                                <div>
-                                    <strong>Aplicado:</strong>
-                                    ${{ number_format($totalAplicado, 2) }}
-                                </div>
-
-                                <div>
-                                    <strong>Pendiente:</strong>
-                                    ${{ number_format($pendiente, 2) }}
-                                </div>
-
-                                <div class="mt-2">
-                                    <strong>Avance:</strong>
-                                    {{ $porcentaje }} %
-                                </div>
-
-                                <div class="progress mt-2" style="height:8px">
-                                    <div
-                                        class="progress-bar bg-success"
-                                        role="progressbar"
-                                        style="width: {{ $porcentaje }}%">
-                                    </div>
-                                </div>
+                                @include('pacientes.partials.resumen-pagos', [
+                                    'costoTotal' => $limpiezaActiva->costo_total,
+                                    'totalAplicado' => $totalAplicado,
+                                    'pendiente' => $pendiente,
+                                    'porcentaje' => $porcentaje,
+                                ])
                             </div>
 
                             @if($limpiezaActiva->observaciones)
@@ -141,6 +119,12 @@
                                     <strong>Observaciones:</strong>
                                     {{ $limpiezaActiva->observaciones }}
                                 </div>
+                            @endif
+
+                            @if(!$puedeFinalizar)
+                                <p id="requisitoFinalizarLimpieza" class="small text-muted mt-3 mb-0">
+                                    {{ $pendiente > 0 ? 'Liquida el saldo para finalizar.' : 'Registra un seguimiento para finalizar.' }}
+                                </p>
                             @endif
                         </div>
 
@@ -153,41 +137,18 @@
                                 Seguimiento
                             </button>
 
-                            {{-- PDF LIMPIEZA --}}
-                            <div class="dropdown">
-                                <button
-                                    class="btn btn-danger btn-sm dropdown-toggle"
-                                    data-bs-toggle="dropdown">
-                                    <i class="fa-solid fa-file-pdf me-1"></i>
-                                    Limpieza PDF
-                                </button>
-
-                                <ul class="dropdown-menu dropdown-menu-end shadow">
-                                    <li>
-                                        <a
-                                            class="dropdown-item"
-                                            target="_blank"
-                                            href="{{ route('limpiezas.timeline.pdf', $limpiezaActiva) }}?view=1">
-                                            <i class="fa-solid fa-eye me-2 text-primary"></i>
-                                            Ver documento
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a
-                                            class="dropdown-item"
-                                            href="{{ route('limpiezas.timeline.pdf', $limpiezaActiva) }}">
-                                            <i class="fa-solid fa-download me-2 text-success"></i>
-                                            Descargar
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
+                            @include('pacientes.partials.menu-pdf-tratamiento', [
+                                'etiquetaPdf' => 'Limpieza PDF',
+                                'urlPdf' => route('limpiezas.timeline.pdf', $limpiezaActiva),
+                            ])
 
                             <button
+                                type="button"
                                 class="btn btn-outline-success btn-sm"
                                 data-bs-toggle="modal"
-                                data-bs-target="#modalFinalizarLimpieza">
+                                data-bs-target="#modalFinalizarLimpieza"
+                                @disabled(!$puedeFinalizar)
+                                @if(!$puedeFinalizar) aria-describedby="requisitoFinalizarLimpieza" @endif>
                                 <i class="fa-solid fa-check me-1"></i>
                                 Finalizar
                             </button>
@@ -236,36 +197,10 @@
                 {{-- ACCIONES --}}
                 <div class="d-flex flex-column gap-2 text-end">
 
-                    {{-- PDF LIMPIEZA HISTORIAL --}}
-                    <div class="dropdown">
-                        <button
-                            class="btn btn-danger btn-sm dropdown-toggle"
-                            data-bs-toggle="dropdown">
-                            <i class="fa-solid fa-file-pdf me-1"></i>
-                            Limpieza PDF
-                        </button>
-
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li>
-                                <a
-                                    class="dropdown-item"
-                                    target="_blank"
-                                    href="{{ route('limpiezas.timeline.pdf', $limpieza) }}?view=1">
-                                    <i class="fa-solid fa-eye me-2 text-primary"></i>
-                                    Ver documento
-                                </a>
-                            </li>
-
-                            <li>
-                                <a
-                                    class="dropdown-item"
-                                    href="{{ route('limpiezas.timeline.pdf', $limpieza) }}">
-                                    <i class="fa-solid fa-download me-2 text-success"></i>
-                                    Descargar
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                    @include('pacientes.partials.menu-pdf-tratamiento', [
+                        'etiquetaPdf' => 'Limpieza PDF',
+                        'urlPdf' => route('limpiezas.timeline.pdf', $limpieza),
+                    ])
 
                 </div>
 
@@ -631,7 +566,7 @@
 {{-- MODAL FINALIZAR --}}
 {{-- ================================================= --}}
 
-@if($limpiezaActiva)
+@if($puedeFinalizar)
     <div
         class="modal fade"
         id="modalFinalizarLimpieza"
@@ -653,7 +588,9 @@
                     </h5>
 
                     <button
+                        type="button"
                         class="btn-close"
+                        aria-label="Cerrar"
                         data-bs-dismiss="modal">
                     </button>
                 </div>
@@ -680,7 +617,7 @@
                         Cancelar
                     </button>
 
-                    <button class="btn btn-success">
+                    <button type="submit" class="btn btn-success">
                         Finalizar
                     </button>
                 </div>
