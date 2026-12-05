@@ -91,29 +91,7 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
 <div class="formato">
 
 <!-- ===== ENCABEZADO ===== -->
-<table style="border:none; width:100%;">
-<tr>
-<td style="border:none; width:20%; text-align:center;">
-    <img src="{{ public_path('images/logo.png') }}"
-         style="max-width:90px; max-height:90px; object-fit:contain;">
-</td>
-
-<td style="border:none; text-align:center; width:60%;">
-    <h2 style="color:#0d6efd;">ORTHO CARE</h2>
-    <p>
-        Licenciado en Odontología – Cédula: <strong>8299663</strong><br>
-        Especialidad en Ortodoncia y Ortopedia Maxilar – Cédula: <strong>12383864</strong><br>
-        Tel: <strong>5510090611</strong>
-    </p>
-</td>
-
-<td style="border:none; width:20%; text-align:right;">
-    <strong>Fecha:</strong><br>
-    {{ $fecha->format('d/m/Y') }}
-</td>
-</tr>
-</table>
-
+@include('pacientes.pdf.encabezado-clinico')
 <hr>
 
 <!-- ===== TITULO ===== -->
@@ -192,17 +170,7 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
 </div>
 </div>
 
-<!-- ===== AVISO LEGAL ===== -->
-<hr>
-
-<p style="font-size:8px; text-align:justify; color:#555;">
-<strong>Aviso de Privacidad:</strong>  
-Los datos personales, clínicos y financieros contenidos en este documento son tratados de forma confidencial por <strong>ORTHO CARE</strong> para fines de diagnóstico, tratamiento, seguimiento y control administrativo, de acuerdo con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. La información aquí contenida tiene carácter confidencial y, en su caso, validez clínica y legal conforme a la normatividad sanitaria vigente.
-</p>
-
-<p style="font-size:8px; text-align:center; color:#0d6efd;">
-Documento generado electrónicamente · ORTHO CARE · Expediente Clínico
-</p>
+@include('pacientes.pdf.aviso-clinico')
 
 </div>
 </body>

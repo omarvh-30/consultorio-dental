@@ -1,54 +1,60 @@
-<div class="card shadow-soft mb-4">
-    <div class="card-body">
+<section class="record-panel record-panel--wide" aria-labelledby="cita-form-datos">
+    <h2 id="cita-form-datos"><i class="bi bi-calendar-check" aria-hidden="true"></i> Datos de la cita</h2>
+    <div class="record-panel__body">
         <div class="row g-3">
-
-            {{-- Paciente --}}
             <div class="col-md-6">
-                <label class="form-label fw-semibold">Paciente *</label>
-                <select name="paciente_id" class="form-select shadow-sm" required>
-                    <option value="">Seleccione un paciente</option>
-                    @foreach($pacientes as $paciente)
+                <label for="cita-paciente" class="form-label">Paciente (obligatorio)</label>
+                <select id="cita-paciente" name="paciente_id" class="form-select" required>
+                    <option value="">Seleccionar paciente</option>
+                    @foreach ($pacientes as $paciente)
                         <option value="{{ $paciente->id }}"
-                            @selected(old('paciente_id', $cita->paciente_id ?? '') == $paciente->id)>
+                                @selected(old('paciente_id', $cita->paciente_id ?? '') == $paciente->id)>
                             {{ $paciente->nombre }}
                         </option>
                     @endforeach
                 </select>
             </div>
 
-            {{-- Fecha y Hora --}}
             <div class="col-md-6">
-                <label class="form-label fw-semibold">Fecha y hora *</label>
-                <input type="datetime-local" name="fecha_hora" class="form-control shadow-sm"
-                    value="{{ old('fecha_hora', isset($cita) ? date('Y-m-d\TH:i', strtotime($cita->fecha_hora)) : '') }}"
-                    required>
+                <label for="cita-fecha" class="form-label">Fecha y hora (obligatoria)</label>
+                <input id="cita-fecha" type="datetime-local" name="fecha_hora" class="form-control"
+                       value="{{ old('fecha_hora', isset($cita) ? $cita->fecha_hora->format('Y-m-d\TH:i') : '') }}" required>
             </div>
 
-            {{-- Motivo --}}
+            <div class="{{ isset($cita) ? 'col-md-8' : 'col-12' }}">
+                <label for="cita-motivo" class="form-label">Motivo (obligatorio)</label>
+                <input id="cita-motivo" type="text" name="motivo" class="form-control"
+                       placeholder="Ej. Limpieza, dolor o revisión" maxlength="255"
+                       value="{{ old('motivo', $cita->motivo ?? '') }}" required>
+            </div>
+
+            @isset($cita)
+                <div class="col-md-4">
+                    <label for="cita-estado" class="form-label">Estado</label>
+                    <select id="cita-estado" name="estado" class="form-select" required>
+                        <option value="programada" @selected(old('estado', $cita->estado) === 'programada')>Programada</option>
+                        <option value="atendida" @selected(old('estado', $cita->estado) === 'atendida')>Atendida</option>
+                        <option value="cancelada" @selected(old('estado', $cita->estado) === 'cancelada')>Cancelada</option>
+                    </select>
+                </div>
+            @endisset
+
             <div class="col-12">
-                <label class="form-label fw-semibold">Motivo *</label>
-                <input type="text" name="motivo" class="form-control shadow-sm"
-                    value="{{ old('motivo', $cita->motivo ?? '') }}" required>
+                <label for="cita-observaciones" class="form-label">Observaciones</label>
+                <textarea id="cita-observaciones" name="observaciones" class="form-control" rows="3">{{ old('observaciones', $cita->observaciones ?? '') }}</textarea>
             </div>
-
-            {{-- Observaciones --}}
-            <div class="col-12">
-                <label class="form-label fw-semibold">Observaciones</label>
-                <textarea name="observaciones" class="form-control shadow-sm" rows="3">{{ old('observaciones', $cita->observaciones ?? '') }}</textarea>
-            </div>
-
-            {{-- Estado (solo si ya existe la cita) --}}
-            @if(isset($cita))
-            <div class="col-12">
-                <label class="form-label fw-semibold">Estado</label>
-                <select name="estado" class="form-select shadow-sm">
-                    <option value="programada" @selected($cita->estado == 'programada')>Programada</option>
-                    <option value="atendida" @selected($cita->estado == 'atendida')>Atendida</option>
-                    <option value="cancelada" @selected($cita->estado == 'cancelada')>Cancelada</option>
-                </select>
-            </div>
-            @endif
-
         </div>
     </div>
-</div>
+</section>
+
+@push('scripts')
+    <script>
+        if (window.jQuery?.fn.select2) {
+            window.jQuery('#cita-paciente').select2({
+                placeholder: 'Buscar paciente…',
+                allowClear: true,
+                width: '100%',
+            });
+        }
+    </script>
+@endpush

@@ -1,159 +1,113 @@
 @extends('layouts.app')
 
 @section('content')
+<div class="container record-detail py-4">
+    <a href="{{ route('dashboard') }}" class="record-back">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al panel
+    </a>
 
-<div class="container py-4">
-
-    {{-- ================= HEADER ================= --}}
-    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
-
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="fa-solid fa-user-gear me-2 text-primary"></i>
-                Perfil de usuario
-            </h3>
-            <div class="text-muted">
-                Administra tu información personal y seguridad
+    <header class="record-hero">
+        <div class="record-identity">
+            <x-record-avatar :name="$user->name" class="record-avatar--large" />
+            <div>
+                <h1>Perfil de usuario</h1>
+                <p class="record-identity__caption text-break">{{ $user->name }}</p>
             </div>
         </div>
+    </header>
 
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('dashboard') }}" class="btn btn-secondary shadow-sm">
-                <i class="bi bi-arrow-left me-1"></i> Volver
-            </a>
-        </div>
+    <div class="record-detail__layout">
+        <section class="record-panel record-panel--wide" aria-labelledby="perfil-datos">
+            <h2 id="perfil-datos"><i class="bi bi-person-vcard" aria-hidden="true"></i> Datos generales</h2>
 
-        
-    </div>
-
-    {{-- ================= DATOS GENERALES ================= --}}
-    <div class="card shadow-soft mb-4">
-
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-person-badge me-1"></i>
-            Datos generales
-        </div>
-
-        <div class="card-body">
-
-            @if (session('status') === 'profile-updated')
-                <div class="alert alert-success">
-                    Perfil actualizado correctamente.
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('profile.update') }}">
+            <form method="POST" action="{{ route('profile.update') }}" class="record-form record-panel__body">
                 @csrf
                 @method('PATCH')
 
-                <div class="row g-3">
+                @if (session('status') === 'profile-updated')
+                    <p class="alert alert-success" role="status">Perfil actualizado correctamente.</p>
+                @endif
 
-                    {{-- Nombre --}}
+                <div class="row g-3">
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Nombre</label>
-                        <input type="text"
-                            name="name"
-                            class="form-control"
-                            value="{{ old('name', $user->name) }}"
-                            placeholder="Ej: Juan Pérez">
+                        <label for="perfil-nombre" class="form-label">Nombre</label>
+                        <input id="perfil-nombre" type="text" name="name" autocomplete="name"
+                               @class(['form-control', 'is-invalid' => $errors->has('name')])
+                               value="{{ old('name', $user->name) }}" maxlength="255" required
+                               @error('name') aria-invalid="true" aria-describedby="perfil-nombre-error" @enderror>
                         @error('name')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <p id="perfil-nombre-error" class="invalid-feedback mb-0">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    {{-- Email --}}
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Correo electrónico</label>
-                        <input type="email"
-                            name="email"
-                            class="form-control"
-                            value="{{ old('email', $user->email) }}"
-                            placeholder="Ej: correo@ejemplo.com">
+                        <label for="perfil-correo" class="form-label">Correo electrónico</label>
+                        <input id="perfil-correo" type="email" name="email" autocomplete="email"
+                               @class(['form-control', 'is-invalid' => $errors->has('email')])
+                               value="{{ old('email', $user->email) }}" maxlength="255" required
+                               @error('email') aria-invalid="true" aria-describedby="perfil-correo-error" @enderror>
                         @error('email')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <p id="perfil-correo-error" class="invalid-feedback mb-0">{{ $message }}</p>
                         @enderror
                     </div>
-
                 </div>
 
-                <div class="mt-4 d-flex justify-content-end">
-                    <button class="btn btn-success shadow-sm px-4">
-                        <i class="bi bi-save me-1"></i> Guardar cambios
+                <div class="record-form__actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios
                     </button>
                 </div>
-
             </form>
-        </div>
-    </div>
+        </section>
 
-    {{-- ================= SEGURIDAD ================= --}}
-    <div class="card shadow-soft">
+        <section class="record-panel record-panel--wide" aria-labelledby="perfil-seguridad">
+            <h2 id="perfil-seguridad"><i class="bi bi-shield-lock" aria-hidden="true"></i> Seguridad de la cuenta</h2>
 
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-shield-lock me-1"></i>
-            Seguridad de la cuenta
-        </div>
-
-        <div class="card-body">
-
-            @if (session('status') === 'password-updated')
-                <div class="alert alert-success">
-                    Contraseña actualizada correctamente.
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('profile.password.update') }}">
+            <form method="POST" action="{{ route('profile.password.update') }}" class="record-form record-panel__body">
                 @csrf
                 @method('PATCH')
 
+                @if (session('status') === 'password-updated')
+                    <p class="alert alert-success" role="status">Contraseña actualizada correctamente.</p>
+                @endif
+
                 <div class="row g-3">
-
-                    {{-- Contraseña actual --}}
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Contraseña actual</label>
-                        <input type="password"
-                            name="current_password"
-                            class="form-control"
-                            placeholder="Ingrese su contraseña actual">
+                        <label for="perfil-clave-actual" class="form-label">Contraseña actual</label>
+                        <input id="perfil-clave-actual" type="password" name="current_password" autocomplete="current-password"
+                               @class(['form-control', 'is-invalid' => $errors->has('current_password')]) required
+                               @error('current_password') aria-invalid="true" aria-describedby="perfil-clave-actual-error" @enderror>
                         @error('current_password')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <p id="perfil-clave-actual-error" class="invalid-feedback mb-0">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    {{-- Nueva contraseña --}}
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Nueva contraseña</label>
-                        <input type="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Ingrese la nueva contraseña">
+                        <label for="perfil-clave-nueva" class="form-label">Nueva contraseña</label>
+                        <input id="perfil-clave-nueva" type="password" name="password" autocomplete="new-password"
+                               @class(['form-control', 'is-invalid' => $errors->has('password')]) minlength="8" required
+                               aria-describedby="perfil-clave-requisitos{{ $errors->has('password') ? ' perfil-clave-nueva-error' : '' }}"
+                               @error('password') aria-invalid="true" @enderror>
+                        <p id="perfil-clave-requisitos" class="form-text mb-0">Mínimo 8 caracteres.</p>
                         @error('password')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
+                            <p id="perfil-clave-nueva-error" class="invalid-feedback mb-0">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    {{-- Confirmar --}}
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Confirmar contraseña</label>
-                        <input type="password"
-                            name="password_confirmation"
-                            class="form-control"
-                            placeholder="Repita la nueva contraseña">
+                        <label for="perfil-clave-confirmacion" class="form-label">Confirmar contraseña</label>
+                        <input id="perfil-clave-confirmacion" type="password" name="password_confirmation"
+                               autocomplete="new-password" class="form-control" required>
                     </div>
-
                 </div>
 
-                <div class="mt-4 d-flex justify-content-end">
-                    <button class="btn btn-primary shadow-sm px-4">
-                        <i class="bi bi-key me-1"></i> Actualizar contraseña
+                <div class="record-form__actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-key" aria-hidden="true"></i> Actualizar contraseña
                     </button>
                 </div>
-
             </form>
-        </div>
+        </section>
     </div>
-
-
 </div>
-
 @endsection

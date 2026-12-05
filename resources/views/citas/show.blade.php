@@ -63,18 +63,7 @@
             <section class="record-panel" aria-labelledby="cita-evolucion">
                 <h2 id="cita-evolucion"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Evolución clínica</h2>
                 <dl class="record-facts record-facts--single record-facts--notes">
-                    <div>
-                        <dt>Diagnóstico</dt>
-                        <dd>{{ $cita->evolucion->diagnostico }}</dd>
-                    </div>
-                    <div>
-                        <dt>Procedimiento</dt>
-                        <dd>{{ $cita->evolucion->procedimiento }}</dd>
-                    </div>
-                    <div>
-                        <dt>Indicaciones</dt>
-                        <dd>{{ $cita->evolucion->indicaciones ?: 'Sin indicaciones' }}</dd>
-                    </div>
+                    @include('citas.datos-evolucion', ['evolucion' => $cita->evolucion])
                 </dl>
             </section>
 

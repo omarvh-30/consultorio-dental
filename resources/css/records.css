@@ -269,6 +269,7 @@
     font-size: clamp(1.35rem, 3vw, 2rem);
     font-weight: 700;
     letter-spacing: -.02em;
+    overflow-wrap: anywhere;
 }
 
 .record-hero__actions {
@@ -329,6 +330,7 @@
 .record-facts dd {
     margin: 0;
     min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .record-facts dd a {
@@ -357,12 +359,50 @@
     border-radius: .625rem;
 }
 
+.record-form__options {
+    display: grid;
+    gap: .75rem;
+}
+
 .record-form__actions {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: .5rem;
     margin-top: 1rem;
+}
+
+.record-form .select2.select2-container--default .select2-selection--single {
+    height: 2.75rem;
+    padding: .5rem .75rem;
+    background: var(--bg-field, var(--bg-card));
+    border: 1px solid var(--border-control, var(--bs-border-color));
+    border-radius: .625rem;
+}
+
+.record-form .select2.select2-container--default .select2-selection__rendered {
+    padding-inline: 0 1.25rem;
+    color: var(--text-main);
+    line-height: 1.625rem;
+}
+
+.record-form .select2.select2-container--default .select2-selection__placeholder {
+    color: var(--text-muted);
+}
+
+.record-form .select2.select2-container--default .select2-selection__arrow {
+    top: 0;
+    inset-inline-end: .5rem;
+    height: 100%;
+}
+
+.record-form .select2.select2-container--default .select2-selection__clear {
+    height: 1.625rem;
+}
+
+.record-form .select2:is(.select2-container--focus, .select2-container--open) .select2-selection--single {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
 }
 
 .record-history {
@@ -390,6 +430,18 @@
 .record-history__heading > div {
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+.record-history__heading h3 {
+    margin: 0 0 .15rem;
+    font-size: 1rem;
+}
+
+.record-history .record-facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: .75rem;
+    margin-top: .75rem;
+    padding: 0;
 }
 
 .record-signature {

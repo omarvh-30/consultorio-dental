@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Paciente;
+use App\Rules\FirmaPng;
 use App\Models\Protesis;
 use App\Models\ProtesisSeguimiento;
 use Illuminate\Http\Request;
@@ -170,15 +171,6 @@ class ProtesisController extends Controller
 
     private function reglasFirma(): array
     {
-        return ['bail', 'required', 'string', 'max:350000', function ($attribute, $value, $fail) {
-            $prefijo = 'data:image/png;base64,';
-            $imagen = str_starts_with($value, $prefijo)
-                ? base64_decode(substr($value, strlen($prefijo)), true)
-                : false;
-
-            if (!$imagen || (@getimagesizefromstring($imagen)[2] ?? null) !== IMAGETYPE_PNG) {
-                $fail('La firma debe ser una imagen PNG válida.');
-            }
-        }];
+        return ['bail', 'required', 'string', 'max:350000', new FirmaPng];
     }
 }

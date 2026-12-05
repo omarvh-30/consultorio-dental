@@ -47,3 +47,106 @@ test('el listado de citas muestra las acciones que corresponden a su estado', fu
         ->assertSeeText('Procedimiento ficticio')
         ->assertSeeText('Sin firma registrada');
 });
+
+test('los formularios conservan sus rutas, campos y valores al editar', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create([
+        'nombre' => 'Paciente de edición',
+        'fecha_nacimiento' => '1995-08-20',
+        'alergias' => 'Ejemplo de alergia',
+    ]);
+    $cita = $paciente->citas()->create([
+        'estado' => 'cancelada',
+        'fecha_hora' => '2026-12-04 09:30:00',
+        'motivo' => 'Motivo de edición',
+        'observaciones' => 'Observación de edición',
+    ]);
+
+    $this->get(route('pacientes.create'))
+        ->assertOk()
+        ->assertSee('action="'.route('pacientes.store').'"', false)
+        ->assertSee('name="alergias"', false)
+        ->assertSee('name="es_protesis"', false);
+
+    $this->get(route('pacientes.edit', $paciente))
+        ->assertOk()
+        ->assertSee('action="'.route('pacientes.update', $paciente).'"', false)
+        ->assertSee('name="_method" value="PUT"', false)
+        ->assertSee('value="1995-08-20"', false)
+        ->assertSeeText('Ejemplo de alergia');
+
+    $this->get(route('citas.create'))
+        ->assertOk()
+        ->assertSee('action="'.route('citas.store').'"', false)
+        ->assertSee('name="paciente_id"', false)
+        ->assertDontSee('name="estado"', false);
+
+    $this->get(route('citas.edit', $cita))
+        ->assertOk()
+        ->assertSee('action="'.route('citas.update', $cita).'"', false)
+        ->assertSee('name="_method" value="PUT"', false)
+        ->assertSee('value="2026-12-04T09:30"', false)
+        ->assertSee('value="cancelada" selected', false)
+        ->assertSeeText('Observación de edición');
+});
+
+test('el historial muestra las citas más recientes primero y conserva sus notas clínicas', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente de historial', 'alergias' => 'Antecedente de prueba']);
+
+    $this->get(route('pacientes.historial', $paciente))
+        ->assertOk()
+        ->assertSeeText('Este paciente aún no tiene citas registradas.');
+
+    $anterior = $paciente->citas()->create([
+        'estado' => 'atendida',
+        'fecha_hora' => '2026-12-03 10:00:00',
+        'motivo' => 'Consulta anterior',
+    ]);
+    $anterior->evolucion()->create(['diagnostico' => 'Diagnóstico de prueba', 'procedimiento' => 'Procedimiento de prueba']);
+    $reciente = $paciente->citas()->create([
+        'estado' => 'programada',
+        'fecha_hora' => '2026-12-04 09:30:00',
+        'motivo' => 'Consulta reciente',
+    ]);
+
+    $this->get(route('pacientes.historial', $paciente))
+        ->assertOk()
+        ->assertSeeTextInOrder(['Consulta reciente', 'Programada', 'Consulta anterior', 'Atendida', 'Diagnóstico de prueba'])
+        ->assertSee(route('citas.show', $reciente))
+        ->assertSeeText('Antecedente de prueba');
+});
+
+test('registrar una nota clínica requiere la firma y la muestra en el detalle de la cita', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente para nota clínica']);
+    $cita = $paciente->citas()->create([
+        'estado' => 'atendida',
+        'fecha_hora' => now(),
+        'motivo' => 'Revisión de prueba',
+    ]);
+    $ruta = route('evolucion.create', $cita);
+    $nota = ['diagnostico' => 'Diagnóstico de prueba', 'procedimiento' => 'Procedimiento de prueba'];
+    $firma = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aVb0AAAAASUVORK5CYII=';
+
+    $this->get($ruta)
+        ->assertOk()
+        ->assertSee('id="formEvolucion"', false)
+        ->assertSee('form="formEvolucion" id="guardarConFirma"', false)
+        ->assertSeeText('Revisión de prueba');
+
+    $this->from($ruta)
+        ->post(route('evolucion.store', $cita), $nota)
+        ->assertRedirect($ruta)
+        ->assertSessionHasErrors('firma_base64');
+
+    $this->assertDatabaseMissing('evolucion_clinicas', ['cita_id' => $cita->id]);
+
+    $this->post(route('evolucion.store', $cita), $nota + ['firma_base64' => $firma])
+        ->assertRedirect(route('citas.show', $cita));
+
+    $this->get(route('citas.show', $cita))
+        ->assertOk()
+        ->assertSeeText('Diagnóstico de prueba')
+        ->assertSee('src="'.$firma.'"', false);
+});

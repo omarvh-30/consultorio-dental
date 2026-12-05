@@ -76,7 +76,7 @@
                 Bienvenido
             </h2>
             <p class="text-sm text-gray-500 mb-8 text-center animate-slideInUp delay-100">
-                Acceso exclusivo para personal autorizado
+                Acceso privado del consultorio
             </p>
 
             <x-auth-session-status class="mb-4" :status="session('status')" />
@@ -92,7 +92,7 @@
                                border-gray-300 focus:border-blue-500 focus:ring
                                focus:ring-blue-200 focus:ring-opacity-50
                                transition-all duration-300 hover:scale-105"
-                        type="email" name="email" :value="old('email')" required autofocus />
+                        type="email" name="email" autocomplete="username" :value="old('email')" required autofocus />
                     <x-input-error :messages="$errors->get('email')" class="mt-2" />
                 </div>
 
@@ -104,7 +104,7 @@
                                border-gray-300 focus:border-blue-500 focus:ring
                                focus:ring-blue-200 focus:ring-opacity-50
                                transition-all duration-300 hover:scale-105"
-                        type="password" name="password" required />
+                        type="password" name="password" autocomplete="current-password" required />
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
 
