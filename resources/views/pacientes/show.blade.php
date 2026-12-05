@@ -20,6 +20,9 @@
             <a href="{{ route('pacientes.odontograma', $paciente) }}" class="btn btn-primary">
                 <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
             </a>
+            <a href="{{ route('citas.create.paciente', ['paciente' => $paciente, 'agenda_origen' => 'paciente']) }}" class="btn btn-outline-primary">
+                <i class="bi bi-calendar-plus" aria-hidden="true"></i> Agendar cita
+            </a>
             <a href="{{ route('pacientes.historial', $paciente) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-file-medical" aria-hidden="true"></i> Historial
             </a>
@@ -28,6 +31,22 @@
             </a>
         </div>
     </header>
+
+    @if ($citasHoy->isNotEmpty())
+        <section class="record-panel mb-3" aria-labelledby="paciente-citas-hoy">
+            <h2 id="paciente-citas-hoy"><i class="bi bi-calendar-event" aria-hidden="true"></i> Citas de hoy</h2>
+            <ul class="list-group list-group-flush">
+                @foreach ($citasHoy as $citaHoy)
+                    <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span><strong>{{ $citaHoy->fecha_hora->format('H:i') }}</strong> · {{ $citaHoy->motivo }}</span>
+                        <a class="btn btn-primary btn-sm" href="{{ \App\Support\ConsultaAgenda::odontograma($citaHoy, ['agenda_origen' => 'paciente']) }}">
+                            Atender consulta
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 
     <div class="record-detail__layout">
         @include('pacientes.datos-generales')

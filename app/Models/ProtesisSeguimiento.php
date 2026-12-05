@@ -15,6 +15,7 @@ class ProtesisSeguimiento extends Model
     ];
 
     protected $fillable = [
+        'cita_id',
         'protesis_id',
         'fecha',
         'tipo_evento',

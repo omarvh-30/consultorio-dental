@@ -2,6 +2,7 @@
 
 use App\Models\Paciente;
 use App\Models\User;
+use App\Support\ConsultaAgenda;
 
 test('la ficha del paciente conserva los datos clínicos y los accesos de consulta', function () {
     $this->actingAs(User::factory()->create());
@@ -33,10 +34,12 @@ test('el listado de citas muestra las acciones que corresponden a su estado', fu
 
     $this->get(route('citas.index', ['_listado' => 1]))
         ->assertOk()
-        ->assertSee(route('citas.atender', $programada))
+        ->assertSeeText('Atender consulta')
+        ->assertSee(ConsultaAgenda::odontograma($programada, ['agenda_origen' => 'lista']))
+        ->assertDontSee(route('citas.atender', $programada))
         ->assertSee(route('citas.cancelar', $programada))
         ->assertSeeText('Ver nota clínica')
-        ->assertSee(route('evolucion.create', $atendida))
+        ->assertSee(ConsultaAgenda::odontograma($atendida, ['agenda_origen' => 'lista']))
         ->assertDontSee(route('citas.atender', $atendida))
         ->assertDontSee(route('citas.cancelar', $atendida))
         ->assertDontSee(route('citas.edit', $atendida));

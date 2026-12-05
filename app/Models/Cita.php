@@ -6,6 +6,33 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cita extends Model
 {
+    public const SEGUIMIENTOS = [
+        'ortodoncia' => 'Ortodoncia',
+        'protesis' => 'Prótesis',
+        'limpiezas' => 'Limpiezas',
+        'guardas' => 'Guardas',
+    ];
+
+    public function ortodoncia()
+    {
+        return $this->hasMany(OrtodonciaCita::class);
+    }
+
+    public function protesis()
+    {
+        return $this->hasMany(ProtesisSeguimiento::class);
+    }
+
+    public function limpiezas()
+    {
+        return $this->hasMany(LimpiezaSeguimiento::class);
+    }
+
+    public function guardas()
+    {
+        return $this->hasMany(GuardaSeguimiento::class);
+    }
+
     protected $fillable = [
         'paciente_id',
         'fecha_hora',

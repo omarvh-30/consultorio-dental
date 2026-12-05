@@ -7,10 +7,21 @@
             <i class="fa-solid fa-calendar-days me-2 text-primary" aria-hidden="true"></i>
             Agenda de citas
         </h1>
-        <a href="{{ route('citas.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Agendar cita
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            @include('citas.partials.vistas-agenda', [
+                'vistaActual' => 'calendario',
+                'urlCalendario' => route('citas.calendario', array_filter(['fecha' => $fechaAgenda, 'vista' => $vistaAgenda])),
+                'urlLista' => route('citas.index', array_filter(['fecha' => $fechaAgenda])),
+            ])
+            <a id="agenda-nueva-cita" href="{{ route('citas.create', ['agenda_origen' => 'calendario', 'agenda_fecha' => $fechaAgenda, 'agenda_vista' => $vistaAgenda]) }}" class="btn btn-outline-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Agendar cita
+            </a>
+        </div>
     </div>
+
+    @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
 
     <div class="agenda-panel card shadow-soft">
         <div class="card-body">
@@ -23,6 +34,24 @@
                 No se pudieron cargar las citas. Vuelve a intentar recargando la página.
             </p>
             <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<div class="offcanvas offcanvas-end" id="agenda-cita" tabindex="-1" aria-labelledby="agenda-cita-titulo"
+     style="--bs-offcanvas-width: min(100vw, 26rem)">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title fs-5" id="agenda-cita-titulo">Cita seleccionada</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+    </div>
+    <div class="offcanvas-body">
+        <p id="agenda-cita-fecha" class="text-muted mb-1"></p>
+        <h3 id="agenda-cita-paciente" class="h4"></h3>
+        <p id="agenda-cita-estado" class="small text-muted mb-3"></p>
+        <p id="agenda-cita-motivo" class="text-break mb-4"></p>
+        <div class="d-grid gap-2">
+            <a id="agenda-cita-consulta" class="btn btn-primary">Atender consulta</a>
+            <a id="agenda-cita-detalle" class="btn btn-outline-secondary">Ver detalle de la cita</a>
         </div>
     </div>
 </div>
@@ -262,8 +291,24 @@
         const compactScreen = window.matchMedia('(max-width: 767.98px)').matches;
         const timeFormat = { hour: '2-digit', minute: '2-digit', hour12: false };
 
+        const panel = document.getElementById('agenda-cita');
+        const enlaceLista = document.querySelector('[aria-label="Vistas de la agenda"] a:last-child');
+        const enlaceAlta = document.getElementById('agenda-nueva-cita');
+        const consulta = document.getElementById('agenda-cita-consulta');
+        const fechaLocal = fecha => [
+            fecha.getFullYear(),
+            String(fecha.getMonth() + 1).padStart(2, '0'),
+            String(fecha.getDate()).padStart(2, '0'),
+        ].join('-');
+        const conParametros = (href, parametros) => {
+            const url = new URL(href);
+            Object.entries(parametros).forEach(([clave, valor]) => url.searchParams.set(clave, valor));
+            return url.href;
+        };
+
         const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-            initialView: compactScreen ? 'timeGridDay' : 'timeGridWeek',
+            initialDate: @js($fechaAgenda) || undefined,
+            initialView: @js($vistaAgenda) || (compactScreen ? 'timeGridDay' : 'timeGridWeek'),
             locale: 'es',
             firstDay: 1,
             height: 'clamp(30rem, 76vh, 48rem)',
@@ -294,6 +339,34 @@
             eventOrder: 'start,title',
             dayMaxEvents: 3,
             moreLinkText: count => `+${count} ${count === 1 ? 'cita' : 'citas'}`,
+
+            datesSet({ view }) {
+                const fecha = fechaLocal(view.calendar.getDate());
+                enlaceLista.href = conParametros(enlaceLista.href, { fecha });
+                enlaceAlta.href = conParametros(enlaceAlta.href, { agenda_fecha: fecha, agenda_vista: view.type });
+            },
+            eventClick({ event, jsEvent, view }) {
+                if (!window.bootstrap?.Offcanvas || !event.extendedProps.consulta) return;
+
+                jsEvent.preventDefault();
+                const { consulta: expediente, estado, motivo } = event.extendedProps;
+                document.getElementById('agenda-cita-paciente').textContent = event.title;
+                document.getElementById('agenda-cita-motivo').textContent = motivo;
+                document.getElementById('agenda-cita-estado').textContent = statusLabels[estado];
+                document.getElementById('agenda-cita-fecha').textContent = event.start.toLocaleString('es-MX', {
+                    dateStyle: 'medium', timeStyle: 'short',
+                });
+                document.getElementById('agenda-cita-detalle').href = conParametros(event.url, {
+                    agenda_origen: 'calendario', agenda_fecha: fechaLocal(view.calendar.getDate()), agenda_vista: view.type,
+                });
+                consulta.href = conParametros(expediente, {
+                    agenda_origen: 'calendario', agenda_fecha: fechaLocal(view.calendar.getDate()), agenda_vista: view.type,
+                });
+                consulta.textContent = estado === 'programada' ? 'Atender consulta' : 'Ver en odontograma';
+                const origen = jsEvent.currentTarget;
+                panel.addEventListener('hidden.bs.offcanvas', () => origen?.focus(), { once: true });
+                bootstrap.Offcanvas.getOrCreateInstance(panel).show();
+            },
 
             eventClassNames({ event }) {
                 return ['agenda-event', `agenda-${event.extendedProps.estado}`];

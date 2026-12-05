@@ -8,23 +8,29 @@
 @section('content')
 <div class="container py-4">
 
-{{-- ===== HEADER ===== --}}
-<div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
-
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
     <div>
-        <h3 class="header-title mb-0">
-            <i class="fa-solid fa-tooth me-2 text-primary" aria-hidden="true"></i>
-            Odontograma – {{ strtoupper($paciente->nombre) }}
-        </h3>
-    </div>
-
-    <div class="d-flex gap-2">
-        <a href="{{ route('pacientes.index') }}" class="btn btn-secondary shadow-sm">
-            <i class="bi bi-arrow-left me-1"></i> Volver
+        <a class="record-back mb-2" href="{{ $citaConsulta
+            ? \App\Support\ConsultaAgenda::regreso($contextoConsulta, $citaConsulta)
+            : route('pacientes.show', $paciente) }}">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            {{ !$citaConsulta || ($contextoConsulta['agenda_origen'] ?? null) === 'paciente' ? 'Volver a la ficha' : 'Volver a la agenda' }}
         </a>
+        <h1 class="h3 header-title mb-0">{{ $paciente->nombre }}</h1>
     </div>
 
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="{{ route('pacientes.show', $paciente) }}">Ficha del paciente</a>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#consulta-historial">
+            <i class="bi bi-clock-history me-1" aria-hidden="true"></i> Historial de citas
+        </button>
+    </div>
 </div>
+
+@if ($citaConsulta)
+    @include('pacientes.consulta.resumen')
+@endif
+@include('pacientes.consulta.historial-modal')
 
 {{-- ===== ALERTAS GLOBALES (NUEVO) ===== --}}
 @if(session('error'))
@@ -182,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
         TABS INFERIORES
 ========================== --}}
 
-<ul class="nav nav-tabs tabs-premium clinical-tabs border-0" aria-label="Secciones del expediente dental">
+<ul id="tratamientos-odontograma" class="nav nav-tabs tabs-premium clinical-tabs border-0" aria-label="Secciones del expediente dental">
 
 <li class="nav-item">
 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#historia">
@@ -1429,6 +1435,17 @@ Guardar Pago
             </script>
         @endpush
     @endif
+@endif
+
+@if (in_array(request('tab'), ['protesis', 'limpiezas'], true))
+    @push('scripts')
+        <script>
+            {
+                const tratamientoTab = document.querySelector('[data-bs-target="#' + @js(request('tab')) + '"]');
+                if (tratamientoTab) bootstrap.Tab.getOrCreateInstance(tratamientoTab).show();
+            }
+        </script>
+    @endpush
 @endif
 
 @endsection

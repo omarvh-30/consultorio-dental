@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class LimpiezaSeguimiento extends Model
 {
     protected $fillable = [
+        'cita_id',
         'limpieza_id',
         'catalogo_limpieza_id',
         'fecha',

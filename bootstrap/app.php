@@ -15,5 +15,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [EnsureActiveAccount::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['firma']);
+        $exceptions->dontFlash(['firma', 'firma_base64']);
     })->create();

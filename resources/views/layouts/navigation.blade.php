@@ -22,13 +22,8 @@
                         Pacientes
                     </a>
 
-                    <a href="{{ route('citas.index') }}"
-                       class="{{ request()->routeIs('citas.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
-                        Citas
-                    </a>
-
                     <a href="{{ route('citas.calendario') }}"
-                       class="{{ request()->routeIs('citas.calendario') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
+                       class="{{ request()->routeIs('citas.*', 'evolucion.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
                         Agenda
                     </a>
                 </div>
@@ -88,11 +83,10 @@
 </nav>
 
 @php
-    $isAgenda = request()->routeIs('citas.calendario');
+    $isAgenda = request()->routeIs('citas.*', 'evolucion.*');
     $mobileLinks = [
         ['dashboard', 'bi-speedometer2', 'Dashboard', request()->routeIs('dashboard')],
         ['pacientes.index', 'bi-people', 'Pacientes', request()->routeIs('pacientes.*')],
-        ['citas.index', 'bi-calendar-check', 'Citas', !$isAgenda && request()->routeIs('citas.*', 'evolucion.*')],
         ['citas.calendario', 'bi-calendar-week', 'Agenda', $isAgenda],
     ];
 @endphp

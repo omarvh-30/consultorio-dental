@@ -6,6 +6,7 @@ use App\Models\Paciente;
 use App\Rules\FirmaPng;
 use App\Models\Protesis;
 use App\Models\ProtesisSeguimiento;
+use App\Support\ConsultaAgenda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -141,6 +142,7 @@ class ProtesisController extends Controller
                     ->withInput($request->except('firma'));
             }
 
+            $datos['cita_id'] = ConsultaAgenda::citaParaSeguimiento($request, $protesis->paciente_id, $datos['fecha']);
             $seguimiento = $protesis->seguimientos()->create($datos);
 
             return back()

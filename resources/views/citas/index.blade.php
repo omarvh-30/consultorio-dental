@@ -8,14 +8,20 @@
         <div>
             <h1 class="h3 header-title mb-0">
                 <i class="fa-solid fa-calendar-check me-2 text-primary"></i>
-                Citas
+                Agenda de citas
             </h1>
-            <div class="subtitle">Gestión de citas clínicas</div>
         </div>
 
-        <a href="{{ route('citas.create') }}" class="btn btn-primary shadow-sm">
-            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva cita
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            @include('citas.partials.vistas-agenda', [
+                'vistaActual' => 'lista',
+                'urlCalendario' => route('citas.calendario', ['fecha' => $filtros['fecha'] ?? null]),
+                'urlLista' => route('citas.index', $filtros),
+            ])
+            <a href="{{ route('citas.create', ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="btn btn-outline-primary">
+                <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva cita
+            </a>
+        </div>
     </div>
 
     {{-- ===== ALERTA ===== --}}
@@ -92,7 +98,7 @@
                             <div class="record-identity">
                                 <x-record-avatar :name="$cita->paciente->nombre" />
                                 <div>
-                                    <a href="{{ route('citas.show', $cita) }}" class="record-identity__name">
+                                    <a href="{{ route('citas.show', ['cita' => $cita, 'agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="record-identity__name">
                                         {{ $cita->paciente->nombre }}
                                     </a>
                                     <p class="record-identity__caption">{{ $cita->motivo }}</p>
@@ -114,29 +120,24 @@
                             <x-record-actions :label="'Más acciones de la cita de ' . $cita->paciente->nombre">
                                 <x-slot:primary>
                                     @if ($cita->estado === 'programada')
-                                        <form action="{{ route('citas.atender', $cita) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" class="btn btn-sm btn-outline-success"
-                                                    onclick="return confirm('¿Marcar como atendida?')">
-                                                <i class="bi bi-check2" aria-hidden="true"></i> Atender
-                                            </button>
-                                        </form>
+                                        <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-folder2-open" aria-hidden="true"></i> Atender consulta
+                                        </a>
                                     @elseif ($cita->estado === 'atendida')
-                                        <a href="{{ route('evolucion.create', $cita) }}"
+                                        <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}#consulta-nota"
                                            class="btn btn-sm {{ $cita->evolucion_exists ? 'btn-outline-primary' : 'btn-primary' }}">
                                             <i class="bi bi-file-medical" aria-hidden="true"></i>
                                             {{ $cita->evolucion_exists ? 'Ver nota clínica' : 'Registrar nota' }}
                                         </a>
                                     @else
-                                        <a href="{{ route('citas.show', $cita) }}" class="btn btn-sm btn-outline-primary">
+                                        <a href="{{ route('citas.show', ['cita' => $cita, 'agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye" aria-hidden="true"></i> Ver cita
                                         </a>
                                     @endif
                                 </x-slot:primary>
                                 @unless ($cita->estado === 'cancelada')
                                     <li>
-                                        <a href="{{ route('citas.show', $cita) }}" class="dropdown-item">
+                                        <a href="{{ route('citas.show', ['cita' => $cita, 'agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="dropdown-item">
                                             <i class="bi bi-eye" aria-hidden="true"></i> Ver cita
                                         </a>
                                     </li>
@@ -149,7 +150,7 @@
                                     </li>
                                 @endif
                                 <li>
-                                    <a href="{{ route('pacientes.odontograma', $cita->paciente) }}" class="dropdown-item">
+                                    <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="dropdown-item">
                                         <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
                                     </a>
                                 </li>

@@ -1,8 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Limpieza;
 use App\Models\LimpiezaSeguimiento;
+use App\Support\ConsultaAgenda;
 use Illuminate\Http\Request;
 
 class LimpiezaSeguimientoController extends Controller
@@ -63,6 +65,7 @@ class LimpiezaSeguimientoController extends Controller
         */
         LimpiezaSeguimiento::create([
             'limpieza_id' => $limpieza->id,
+            'cita_id' => ConsultaAgenda::citaParaSeguimiento($request, $limpieza->paciente_id, $request->fecha),
             'catalogo_limpieza_id' =>
                 $request->catalogo_limpieza_id,
             'fecha' =>

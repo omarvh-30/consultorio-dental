@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Ortodoncia;
 use App\Models\Paciente;
 use App\Rules\FirmaPng;
+use App\Support\ConsultaAgenda;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -171,7 +172,7 @@ class OrtodonciaController extends Controller
             'operacion' => 'required|uuid',
         ]);
 
-        $ortodoncia = DB::transaction(function () use ($datos) {
+        $ortodoncia = DB::transaction(function () use ($datos, $request) {
             $tratamiento = Ortodoncia::lockForUpdate()->findOrFail($datos['ortodoncia_id']);
             if ($tratamiento->citas()->where('operacion', $datos['operacion'])->exists()) {
                 return $tratamiento;
@@ -183,6 +184,7 @@ class OrtodonciaController extends Controller
                 $this->rechazar('fecha', 'La cita debe ser el día de la colocación o posterior.');
             }
 
+            $datos['cita_id'] = ConsultaAgenda::citaParaSeguimiento($request, $tratamiento->paciente_id, $datos['fecha']);
             $tratamiento->citas()->create($datos);
 
             return $tratamiento;
@@ -214,7 +216,7 @@ class OrtodonciaController extends Controller
     {
         $request->session()->forget('ortodoncia_modal');
 
-        return redirect()->route('pacientes.odontograma', ['paciente' => $paciente, 'tab' => 'ortodoncia'])
+        return redirect()->route('pacientes.odontograma', ['paciente' => $paciente, 'tab' => 'ortodoncia', ...ConsultaAgenda::desdeOdontograma($request, $paciente)])
             ->with('success', $mensaje);
     }
 }

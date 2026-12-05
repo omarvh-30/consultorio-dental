@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cita;
 use App\Models\Paciente;
+use App\Support\ConsultaAgenda;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -81,10 +82,13 @@ class CitaController extends Controller
     /**
      * Formulario de creación
      */
-    public function create()
+    public function create(Request $request, ?Paciente $paciente = null)
     {
         $pacientes = Paciente::orderBy('nombre')->get();
-        return view('citas.create', compact('pacientes'));
+        $pacienteSeleccionado = $paciente?->id;
+        $contextoAgenda = ConsultaAgenda::contexto($request->query());
+
+        return view('citas.create', compact('pacientes', 'pacienteSeleccionado', 'contextoAgenda'));
     }
 
     /**
@@ -98,7 +102,7 @@ class CitaController extends Controller
             'motivo' => 'required|string|max:255',
         ]);
 
-        Cita::create([
+        $cita = Cita::create([
             'paciente_id' => $request->paciente_id,
             'fecha_hora' => $request->fecha_hora,
             'motivo' => $request->motivo,
@@ -106,7 +110,9 @@ class CitaController extends Controller
             'estado' => 'programada',
         ]);
 
-        return redirect()->route('citas.index')
+        $contexto = ConsultaAgenda::contexto($request->all());
+
+        return redirect($contexto ? ConsultaAgenda::regreso($contexto, $cita) : route('citas.index'))
             ->with('success', 'Cita registrada correctamente');
     }
 
@@ -158,9 +164,13 @@ class CitaController extends Controller
             ->with('success', 'Cita eliminada correctamente');
     }
     
-    public function calendario()
+    public function calendario(Request $request)
     {
-        return view('citas.calendario');
+        $fechaAgenda = ConsultaAgenda::fecha($request->query('fecha'));
+        $vista = $request->query('vista');
+        $vistaAgenda = in_array($vista, ConsultaAgenda::VISTAS, true) ? $vista : null;
+
+        return view('citas.calendario', compact('fechaAgenda', 'vistaAgenda'));
     }
 
     public function citasJson()
@@ -177,23 +187,24 @@ class CitaController extends Controller
                     'extendedProps' => [
                         'estado' => $cita->estado,
                         'motivo' => $cita->motivo,
+                        'consulta' => ConsultaAgenda::odontograma($cita),
                     ],
                 ];
             })
         );
     }
 
-    public function atender(Cita $cita)
+    public function atender(Request $request, Cita $cita)
     {
-        if ($cita->estado !== 'programada') {
+        if (!$cita->newQuery()->whereKey($cita->id)->where('estado', 'programada')->update(['estado' => 'atendida'])) {
             return back()->with('error', 'Solo se pueden atender citas programadas.');
         }
 
-        $cita->update([
-            'estado' => 'atendida'
-        ]);
+        $regreso = $request->boolean('desde_consulta')
+            ? redirect(ConsultaAgenda::odontograma($cita, $request->all()))
+            : back();
 
-        return back()->with('success', 'La cita fue marcada como atendida.');
+        return $regreso->with('success', 'La cita fue marcada como atendida.');
     }
 
     public function cancelar(Cita $cita)

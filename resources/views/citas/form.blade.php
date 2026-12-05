@@ -8,7 +8,7 @@
                     <option value="">Seleccionar paciente</option>
                     @foreach ($pacientes as $paciente)
                         <option value="{{ $paciente->id }}"
-                                @selected(old('paciente_id', $cita->paciente_id ?? '') == $paciente->id)>
+                                @selected(old('paciente_id', $cita->paciente_id ?? $pacienteSeleccionado ?? '') == $paciente->id)>
                             {{ $paciente->nombre }}
                         </option>
                     @endforeach

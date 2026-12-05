@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cita;
 use App\Models\Paciente;
 use Illuminate\Http\Request;
 use App\Models\Odontograma;
@@ -14,6 +15,7 @@ use App\Models\TreatmentCatalog;
 use App\Models\TreatmentPlan;
 use App\Models\TreatmentPlanItem;
 use App\Models\TreatmentPayment;
+use App\Support\ConsultaAgenda;
 
 
 class PacienteController extends Controller
@@ -119,7 +121,10 @@ class PacienteController extends Controller
      */
     public function show(Paciente $paciente)
     {
-        return view('pacientes.show', compact('paciente'));
+        $citasHoy = $paciente->citas()->whereDate('fecha_hora', today())
+            ->where('estado', 'programada')->orderBy('fecha_hora')->get();
+
+        return view('pacientes.show', compact('paciente', 'citasHoy'));
     }
 
     /**
@@ -186,7 +191,7 @@ class PacienteController extends Controller
         // Cargar citas + evolución
         $paciente->load([
             'citas' => function ($q) {
-                $q->orderBy('fecha_hora', 'desc');
+                $q->latest('fecha_hora')->withCount(array_keys(Cita::SEGUIMIENTOS));
             },
             'citas.evolucion'
         ]);
@@ -196,8 +201,20 @@ class PacienteController extends Controller
     /**
      * Mostrar odontograma
      */
-public function odontograma(Paciente $paciente)
+public function odontograma(Request $request, Paciente $paciente)
 {
+    $contextoConsulta = ConsultaAgenda::contexto($request->query());
+    $citaId = $request->query('cita');
+    $citaConsulta = null;
+    if ($citaId !== null) {
+        abort_unless(is_string($citaId) && ctype_digit($citaId) && (int) $citaId > 0, 404);
+        $citaConsulta = $paciente->citas()->with('evolucion.firma')
+            ->withCount(array_keys(Cita::SEGUIMIENTOS))->findOrFail((int) $citaId);
+    }
+
+    $citasRecientes = $paciente->citas()->with('evolucion')->withCount(array_keys(Cita::SEGUIMIENTOS))
+        ->latest('fecha_hora')->limit(8)->get();
+
     // ===== LO QUE YA TENÍAS =====
     $odontograma = $paciente->odontograma->keyBy('diente');
 
@@ -272,6 +289,9 @@ public function odontograma(Paciente $paciente)
         'superior',
         'inferior',
         'historiaOdonto',
+        'citaConsulta',
+        'contextoConsulta',
+        'citasRecientes',
 
         'dientesPlan',
         'catalogo',
@@ -440,7 +460,8 @@ public function guardarPlan(Request $request)
     // ✅ 4. REDIRECCIÓN CORRECTA
     return redirect()
         ->route('pacientes.odontograma', [
-            'paciente' => $request->paciente_id
+            'paciente' => $request->paciente_id,
+            ...ConsultaAgenda::desdeOdontograma($request, (int) $request->paciente_id),
         ])
         ->with('success', 'Plan creado correctamente');
 }

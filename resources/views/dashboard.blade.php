@@ -52,7 +52,7 @@
                         ? 'Hoy'
                         : ucfirst($proximaCita->fecha_hora->locale('es')->isoFormat('dddd D [de] MMMM')) }}
                 </p>
-                <a class="clinic-dashboard__next-patient" href="{{ route('citas.show', $proximaCita) }}">
+                <a class="clinic-dashboard__next-patient" href="{{ \App\Support\ConsultaAgenda::odontograma($proximaCita) }}">
                     {{ $proximaCita->paciente->nombre }}
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
@@ -110,7 +110,7 @@
                 <ul class="clinic-dashboard__timeline">
                     @foreach ($citasHoy as $cita)
                         <li class="clinic-dashboard__status--{{ $cita->estado }}">
-                            <a href="{{ route('pacientes.odontograma', $cita->paciente) }}" class="clinic-dashboard__appointment">
+                            <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita) }}" class="clinic-dashboard__appointment">
                                 <time datetime="{{ $cita->fecha_hora->toIso8601String() }}">{{ $cita->fecha_hora->format('H:i') }}</time>
                                 <span class="clinic-dashboard__appointment-details">
                                     <strong>{{ $cita->paciente->nombre }}</strong>
@@ -174,7 +174,7 @@
                     @endforeach
                     @foreach ($citasPendientesHoy as $cita)
                         <li>
-                            <a href="{{ route('citas.edit', $cita) }}" class="clinic-dashboard__pending-link clinic-dashboard__status--programada">
+                            <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita) }}" class="clinic-dashboard__pending-link clinic-dashboard__status--programada">
                                 <span class="clinic-dashboard__icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
                                 <span>
                                     <strong>{{ $cita->paciente->nombre }}</strong>

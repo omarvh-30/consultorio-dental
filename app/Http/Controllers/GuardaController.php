@@ -6,6 +6,7 @@ use App\Models\Guarda;
 use App\Models\GuardaSeguimiento;
 use App\Models\Paciente;
 use App\Rules\FirmaPng;
+use App\Support\ConsultaAgenda;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,7 @@ class GuardaController extends Controller
         return redirect()->route('pacientes.odontograma', [
             'paciente' => $guarda->paciente_id,
             'tab' => 'guardas',
+            ...ConsultaAgenda::desdeOdontograma(request(), $guarda->paciente_id),
         ]);
     }
 
@@ -69,7 +71,7 @@ class GuardaController extends Controller
             'firma' => ['bail', 'required', 'string', 'max:350000', new FirmaPng],
         ], ['firma.required' => 'La firma del paciente es obligatoria.']);
 
-        DB::transaction(function () use ($guarda, $datos) {
+        DB::transaction(function () use ($guarda, $datos, $request) {
             $guarda = Guarda::query()->lockForUpdate()->findOrFail($guarda->id);
             if ($guarda->seguimientos()->where('operacion', $datos['operacion'])->exists()) {
                 return;
@@ -108,6 +110,7 @@ class GuardaController extends Controller
                 }
             }
 
+            $datos['cita_id'] = ConsultaAgenda::citaParaSeguimiento($request, $guarda->paciente_id, $datos['fecha']);
             $guarda->seguimientos()->create($datos);
         });
 

@@ -1,9 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $contextoAgenda = \App\Support\ConsultaAgenda::contexto(request()->query());
+@endphp
 <div class="container record-detail py-4">
-    <a href="{{ route('citas.index') }}" class="record-back">
-        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Citas
+    <a href="{{ \App\Support\ConsultaAgenda::regreso($contextoAgenda ?: ['agenda_origen' => 'lista'], $cita) }}" class="record-back">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a la agenda
     </a>
 
     <header class="record-hero">
@@ -17,6 +20,9 @@
         </div>
 
         <div class="record-hero__actions">
+            @if ($cita->estado === 'programada')
+                <a class="btn btn-primary" href="{{ \App\Support\ConsultaAgenda::odontograma($cita, $contextoAgenda) }}">Atender consulta</a>
+            @endif
             @if ($cita->estado !== 'atendida')
                 <a href="{{ route('citas.edit', $cita) }}" class="btn btn-primary">
                     <i class="bi bi-pencil" aria-hidden="true"></i> Editar cita
@@ -29,7 +35,7 @@
             <a href="{{ route('pacientes.show', $cita->paciente) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-person-vcard" aria-hidden="true"></i> Ficha del paciente
             </a>
-            <a href="{{ route('pacientes.odontograma', $cita->paciente) }}" class="btn btn-outline-secondary">
+            <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, $contextoAgenda) }}" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
             </a>
         </div>

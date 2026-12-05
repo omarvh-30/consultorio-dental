@@ -15,7 +15,7 @@ class GuardaSeguimiento extends Model
 
     public const TIPOS = self::REGISTRABLES + ['fabricacion' => 'Fabricación'];
 
-    protected $fillable = ['tipo', 'operacion', 'fecha', 'fecha_programada', 'observaciones', 'importe', 'firma'];
+    protected $fillable = ['cita_id', 'tipo', 'operacion', 'fecha', 'fecha_programada', 'observaciones', 'importe', 'firma'];
 
     protected $casts = ['fecha' => 'date', 'fecha_programada' => 'date', 'importe' => 'decimal:2'];
 }

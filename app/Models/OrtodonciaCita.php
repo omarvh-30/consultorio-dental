@@ -12,6 +12,7 @@ class OrtodonciaCita extends Model
     protected $table = 'ortodoncia_citas';
 
     protected $fillable = [
+        'cita_id',
         'ortodoncia_id',
         'arco_superior',
         'arco_inferior',
