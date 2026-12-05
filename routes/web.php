@@ -7,6 +7,7 @@ use App\Http\Controllers\PacientePdfController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\OrtodonciaController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GuardaController;
 use App\Http\Controllers\ProtesisController;
 use App\Http\Controllers\LimpiezaController;
 use App\Http\Controllers\LimpiezaSeguimientoController;
@@ -136,6 +137,12 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/protesis/{protesis}/finalizar',[ProtesisController::class, 'finalizar'])
         ->name('protesis.finalizar');
+
+    Route::post('/pacientes/{paciente}/guardas', [GuardaController::class, 'store'])->name('guardas.store');
+    Route::get('/guardas/{guarda}', [GuardaController::class, 'show'])->name('guardas.show');
+    Route::post('/guardas/{guarda}/seguimientos', [GuardaController::class, 'seguimiento'])->name('guardas.seguimiento');
+    Route::patch('/guardas/{guarda}/finalizar', [GuardaController::class, 'finalizar'])->name('guardas.finalizar');
+    Route::get('/guardas/{guarda}/pdf', [GuardaController::class, 'pdf'])->name('guardas.pdf');
 
     /* Limpiezas */
     // Crear expediente de limpieza

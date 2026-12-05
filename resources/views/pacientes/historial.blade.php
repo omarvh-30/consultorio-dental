@@ -61,7 +61,7 @@
 <div class="col-md-3">
     <strong>Tipo de paciente:</strong><br>
 
-    @if($paciente->es_ortodoncia || $paciente->es_protesis)
+    @if($paciente->es_ortodoncia || $paciente->es_protesis || $paciente->es_guardas)
 
         @if($paciente->es_ortodoncia)
             <span class="badge bg-primary me-1">
@@ -73,6 +73,10 @@
             <span class="badge bg-warning text-dark">
                 <i class="fa-solid fa-teeth-open me-1"></i> Prótesis
             </span>
+        @endif
+
+        @if ($paciente->es_guardas)
+            <span class="record-detail record-pill record-pill--guarda"><x-guarda-icon /> Guardas</span>
         @endif
 
     @else

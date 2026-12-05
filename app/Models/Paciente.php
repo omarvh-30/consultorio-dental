@@ -34,6 +34,7 @@ class Paciente extends Model
 
         'es_ortodoncia',
         'es_protesis',
+        'es_guardas',
     ];
 
     public function citas()
@@ -50,7 +51,7 @@ class Paciente extends Model
         return $this->hasMany(Odontograma::class);
     }
     protected $casts = [
-    'es_ortodoncia' => 'boolean', 'es_protesis' => 'boolean',
+    'es_ortodoncia' => 'boolean', 'es_protesis' => 'boolean', 'es_guardas' => 'boolean',
     ];
 
     public function ortodoncia()
@@ -66,6 +67,11 @@ class Paciente extends Model
     {
         return $this->hasOne(Protesis::class)
                     ->where('estado', 'en_proceso');
+    }
+
+    public function guardas()
+    {
+        return $this->hasMany(Guarda::class);
     }
 
     public function limpiezas()

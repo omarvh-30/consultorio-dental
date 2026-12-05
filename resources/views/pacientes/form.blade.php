@@ -184,6 +184,15 @@
                 <i class="fa-solid fa-teeth-open fa-ls text-warning"></i>
             </div>
 
+            <div class="form-check form-switch mb-0">
+                <input type="hidden" name="es_guardas" value="0">
+                <input id="es_guardas" name="es_guardas" type="checkbox" value="1" class="form-check-input"
+                       @checked(old('es_guardas', $paciente->es_guardas ?? false))>
+                <label for="es_guardas" class="form-check-label guarda-tono">
+                    <x-guarda-icon class="me-1" /> Guardas gnatológicas
+                </label>
+            </div>
+
         </div>
 
     </div>

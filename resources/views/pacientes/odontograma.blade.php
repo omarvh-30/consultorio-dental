@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @php
     $plan = $planActivo;
+    $mostrarGuardas = $paciente->es_guardas || $paciente->guardas->isNotEmpty();
 @endphp
 
 @section('content')
@@ -11,7 +12,7 @@
 
     <div>
         <h3 class="header-title mb-0">
-            <i class="fa-solid fa-tooth me-2 text-primary"></i>
+            <i class="fa-solid fa-tooth me-2 text-primary" aria-hidden="true"></i>
             Odontograma – {{ strtoupper($paciente->nombre) }}
         </h3>
     </div>
@@ -57,58 +58,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-{{-- ===== BADGE TRATAMIENTOS DEL PACIENTE ===== --}}
-@if($paciente->es_ortodoncia || $paciente->es_protesis)
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body d-flex align-items-center">
+@php
+    $tratamientos = array_filter([
+        $paciente->es_ortodoncia ? 'Ortodoncia' : null,
+        $paciente->es_protesis ? 'Prótesis' : null,
+        $mostrarGuardas ? 'Guardas gnatológicas' : null,
+    ]);
+@endphp
 
-        {{-- ICONOS --}}
-        <div class="me-3 d-flex align-items-center gap-2">
-            @if($paciente->es_ortodoncia)
-                <i class="fa-solid fa-tooth fa-2x text-primary"></i>
-            @endif
-
-            @if($paciente->es_protesis)
-                <i class="fa-solid fa-teeth-open fa-2x text-warning"></i>
-            @endif
-        </div>
-
-        {{-- CONTENIDO --}}
-        <div class="flex-grow-1">
-            <div class="fw-semibold">
-                @if($paciente->es_ortodoncia && $paciente->es_protesis)
-                    Paciente con tratamiento de ortodoncia y prótesis
-                @elseif($paciente->es_ortodoncia)
-                    Paciente en tratamiento de ortodoncia
-                @else
-                    Paciente con tratamiento protésico
+@if ($tratamientos)
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body d-flex align-items-center gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @if ($paciente->es_ortodoncia)
+                    <i class="fa-solid fa-tooth fa-2x text-primary" aria-hidden="true"></i>
+                @endif
+                @if ($paciente->es_protesis)
+                    <i class="fa-solid fa-teeth-open fa-2x text-warning" aria-hidden="true"></i>
+                @endif
+                @if ($mostrarGuardas)
+                    <x-guarda-icon class="fs-2 text-purple-600 bg-transparent border-0 p-0" aria-hidden="true"/>
                 @endif
             </div>
-
-<div class="small text-muted mt-1 d-flex align-items-center gap-2 flex-wrap">
-                <span>
-                    Seguimiento clínico desde las pestañas correspondientes
-                </span>
-</div>
-            <div class="small text-muted mt-1 d-flex align-items-center gap-2 flex-wrap">
-
-                @if($paciente->es_ortodoncia)
-                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">
-                        Ortodoncia activa
-                    </span>
-                @endif
-
-                @if($paciente->es_protesis)
-                    <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3">
-                        Prótesis activa
-                    </span>
-                @endif
-
+            <div>
+                <div class="fw-semibold">{{ implode(' · ', $tratamientos) }}</div>
+                <p class="small text-muted mb-0">Seguimiento clínico desde las pestañas correspondientes</p>
             </div>
         </div>
-
     </div>
-</div>
 @endif
 
 
@@ -251,6 +228,14 @@ Planes Anteriores
         Prótesis
     </button>
 </li>
+@endif
+
+@if ($mostrarGuardas)
+    <li class="nav-item">
+        <button class="nav-link" id="guardas-tab" data-bs-toggle="tab" data-bs-target="#guardas">
+            <x-guarda-icon class="me-1 bg-transparent border-0 p-0" /> Guardas
+        </button>
+    </li>
 @endif
 
 <li class="nav-item">
@@ -1880,5 +1865,26 @@ Guardar Pago
 <div class="tab-pane fade" id="limpiezas">
     @include('pacientes.limpiezas.index')
 </div>
+
+@if ($mostrarGuardas)
+    <div class="tab-pane fade" id="guardas" role="tabpanel" aria-labelledby="guardas-tab">
+        @include('pacientes.guardas.index')
+    </div>
+
+    @if (request('tab') === 'guardas' || $errors->nuevaGuarda->any() || session('guarda_seguimiento') || $errors->has('cierre'))
+        @push('scripts')
+            <script>
+                bootstrap.Tab.getOrCreateInstance(document.getElementById('guardas-tab')).show();
+                @if ($errors->nuevaGuarda->any() && !$errors->nuevaGuarda->has('guarda_activo'))
+                    const altaGuarda = document.getElementById('modalNuevoGuarda');
+                    if (altaGuarda) bootstrap.Modal.getOrCreateInstance(altaGuarda).show();
+                @else
+                    const seguimientoGuarda = document.querySelector('[data-seguimiento-seleccionado]');
+                    if (seguimientoGuarda) bootstrap.Modal.getOrCreateInstance(seguimientoGuarda).show();
+                @endif
+            </script>
+        @endpush
+    @endif
+@endif
 
 @endsection

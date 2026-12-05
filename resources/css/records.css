@@ -1,3 +1,20 @@
+:root {
+    --guarda-acento: #69409a;
+}
+
+[data-bs-theme="dark"] {
+    --guarda-acento: #cfadff;
+}
+
+.guarda-icon {
+    display: inline-block;
+    vertical-align: -.12em;
+}
+
+.guarda-tono {
+    color: var(--guarda-acento);
+}
+
 .record-list,
 .record-detail {
     --record-primary: #2051a2;
@@ -162,6 +179,7 @@
 .record-pill--warning { --record-pill-color: var(--record-warning); }
 .record-pill--success { --record-pill-color: var(--record-success); }
 .record-pill--danger { --record-pill-color: var(--record-danger); }
+.record-pill--guarda { --record-pill-color: var(--guarda-acento); }
 
 .record-table__actions {
     width: 1%;
@@ -328,6 +346,52 @@
     white-space: pre-wrap;
 }
 
+.record-form .form-label {
+    color: var(--text-main);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.record-form :is(.form-control, .form-select, .btn) {
+    min-height: 2.75rem;
+    border-radius: .625rem;
+}
+
+.record-form__actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1rem;
+}
+
+.record-history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.record-history > li {
+    padding: 1rem;
+}
+
+.record-history > li + li {
+    border-top: 1px solid var(--border-soft);
+}
+
+.record-history__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+}
+
+.record-history__heading > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .record-signature {
     display: block;
     max-width: min(100%, 25rem);
@@ -425,6 +489,10 @@
 @media (max-width: 575.98px) {
     .record-facts {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .record-form__actions .btn {
+        flex: 1 1 auto;
     }
 }
 

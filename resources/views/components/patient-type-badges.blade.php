@@ -11,7 +11,10 @@
             <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Prótesis
         </span>
     @endif
-    @if (!$patient->es_ortodoncia && !$patient->es_protesis)
+    @if ($patient->es_guardas)
+        <span class="record-pill record-pill--guarda"><x-guarda-icon /> Guardas</span>
+    @endif
+    @if (!$patient->es_ortodoncia && !$patient->es_protesis && !$patient->es_guardas)
         <span class="record-pill">Consulta general</span>
     @endif
 </div>

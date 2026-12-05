@@ -27,6 +27,7 @@ class PacienteController extends Controller
             'general' => 'Consulta general',
             'ortodoncia' => 'Ortodoncia',
             'protesis' => 'Prótesis',
+            'guardas' => 'Guardas gnatológicas',
         ];
         $filtros = array_filter($request->validate([
             'q' => ['nullable', 'string', 'max:255'],
@@ -53,9 +54,10 @@ class PacienteController extends Controller
         }
 
         match ($filtros['tipo'] ?? null) {
-            'general' => $query->where('es_ortodoncia', false)->where('es_protesis', false),
+            'general' => $query->where('es_ortodoncia', false)->where('es_protesis', false)->where('es_guardas', false),
             'ortodoncia' => $query->where('es_ortodoncia', true),
             'protesis' => $query->where('es_protesis', true),
+            'guardas' => $query->where('es_guardas', true),
             default => null,
         };
 
@@ -81,6 +83,7 @@ class PacienteController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:255',
+        'es_guardas' => 'sometimes|boolean',
             'telefono' => 'nullable|string|max:50',
             'email' => 'nullable|email',
             'fecha_nacimiento' => 'nullable|date',
@@ -134,6 +137,7 @@ class PacienteController extends Controller
     {
         $request->validate([
         'nombre' => 'required|string|max:255',
+        'es_guardas' => 'sometimes|boolean',
         'telefono' => 'nullable|string|max:50',
         'email' => 'nullable|email',
         'fecha_nacimiento' => 'nullable|date',
@@ -252,6 +256,11 @@ public function odontograma(Paciente $paciente)
         ->orderBy('created_at', 'desc')
         ->get();
 
+
+    $paciente->load([
+        'guardas' => fn ($query) => $query->latest('fecha_inicio')->latest('id'),
+        'guardas.seguimientos' => fn ($query) => $query->latest('fecha')->latest('id'),
+    ]);
 
     // ===== RETORNO =====
     return view('pacientes.odontograma', compact(
