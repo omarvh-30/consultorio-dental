@@ -7,6 +7,15 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <script>
+            const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+            const syncBootstrapTheme = () => {
+                document.documentElement.dataset.bsTheme = colorScheme.matches ? 'dark' : 'light';
+            };
+            syncBootstrapTheme();
+            colorScheme.addEventListener('change', syncBootstrapTheme);
+        </script>
+
         <title>{{ config('app.name', 'Laravel') }}</title>
         <!-- FAVICON -->
         <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -40,7 +49,7 @@
             @endisset
 
             <!-- Page Content -->
-            <main>
+            <main class="app-content">
                 @yield('content')
             </main>
         </div>

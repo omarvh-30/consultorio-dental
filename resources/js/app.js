@@ -1,9 +1,13 @@
 import './bootstrap';
 import './odontograma.js';
+import './date-picker';
+import './live-search';
+import { createSignaturePad } from './signature-pad';
 
 import Alpine from 'alpinejs';
 
 window.Alpine = Alpine;
+window.createSignaturePad = createSignaturePad;
 
 Alpine.start();
 

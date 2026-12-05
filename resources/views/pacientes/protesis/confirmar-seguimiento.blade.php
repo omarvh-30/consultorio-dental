@@ -1,6 +1,6 @@
 <div class="modal fade" id="modalConfirmarSeguimientoProtesis" tabindex="-1"
      aria-labelledby="tituloConfirmarSeguimientoProtesis">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header bg-success bg-opacity-10">
                 <h5 id="tituloConfirmarSeguimientoProtesis" class="modal-title fw-semibold">Confirmación del seguimiento</h5>
@@ -22,7 +22,7 @@
                 <p class="small">Confirmo la atención de esta sesión y, si corresponde, el pago indicado.</p>
                 <input type="hidden" name="firma" form="formSeguimientoProtesis">
                 <p class="fw-semibold mb-2">Firma del paciente</p>
-                <canvas class="d-block w-100 border rounded bg-white" style="height: 180px; touch-action: none;"
+                <canvas class="signature-pad signature-pad--compact border rounded bg-white"
                         aria-label="Área para firmar el seguimiento"></canvas>
                 <p class="alert alert-danger d-none mt-2 mb-0" data-error-firma role="alert"></p>
                 <button type="button" class="btn btn-outline-secondary btn-sm mt-2" data-limpiar-firma>Limpiar firma</button>

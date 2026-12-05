@@ -3,66 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\Limpieza;
+use App\Models\Ortodoncia;
 use App\Models\Paciente;
-use Carbon\Carbon;
-use App\Models\EvolucionClinica;
-
+use App\Models\Protesis;
 
 class DashboardController extends Controller
 {
-public function index()
-{
-    $hoy = \Carbon\Carbon::today();
+    public function index()
+    {
+        $ahora = now()->toImmutable();
+        $hoy = $ahora->startOfDay();
 
-    // ================= AGENDA DEL DÍA =================
-    $citasHoy = \App\Models\Cita::with('paciente')
-        ->whereDate('fecha_hora', $hoy)
-        ->orderBy('fecha_hora')
-        ->get();
+        $citasHoy = Cita::with('paciente:id,nombre')
+            ->withExists('evolucion')
+            ->where('fecha_hora', '>=', $hoy)
+            ->where('fecha_hora', '<', $hoy->addDay())
+            ->orderBy('fecha_hora')
+            ->orderBy('id')
+            ->get();
 
-    // ================= ALERTAS: EVOLUCIÓN PENDIENTE =================
-    $alertasEvolucionPendiente = \App\Models\Cita::with('paciente')
-        ->whereDate('fecha_hora', $hoy)
-        ->where('estado', 'atendida')
-        ->whereDoesntHave('evolucion') // 👈 relación correcta
-        ->get();
-    
-    $citasPendientesHoy = Cita::with('paciente')
-        ->whereDate('fecha_hora', today())
-        ->whereIn('estado', ['programada'])
-        ->get();
+        $citasPorEstado = $citasHoy->groupBy('estado');
+        $citasPendientesHoy = $citasPorEstado->get('programada', collect());
+        $alertasEvolucionPendiente = $citasPorEstado->get('atendida', collect())
+            ->reject(fn (Cita $cita) => $cita->evolucion_exists);
 
-    // TOTAL PACIENTES
-    $totalPacientes = Paciente::count();
+        $proximaCita = Cita::with('paciente:id,nombre')
+            ->where('estado', 'programada')
+            ->where('fecha_hora', '>=', $ahora)
+            ->orderBy('fecha_hora')
+            ->orderBy('id')
+            ->first();
 
-    // CITAS HOY
-    $citasHoyCount = Cita::whereDate('fecha_hora', Carbon::today())->count();
-
-    // PRÓXIMA CITA
-    $proximaCita = Cita::where('fecha_hora', '>', now())
-        ->where('estado', 'programada')
-        ->orderBy('fecha_hora')
-        ->with('paciente')
-        ->first();
-
-    
-    // ORTODONCIA ACTIVA
-    $ortodonciaActiva = Paciente::where('es_ortodoncia', true)->count();
-
-    // Contar pacientes con prótesis activa
-    $protesisActiva = Paciente::where('es_protesis', true)->count();
-
-    return view('dashboard', compact(
-        'citasHoy',
-        'alertasEvolucionPendiente',
-        'citasPendientesHoy',
-        'totalPacientes',
-        'citasHoyCount',
-        'proximaCita',
-        'ortodonciaActiva',
-        'protesisActiva'
-    ));
-
-}
-
+        return view('dashboard', [
+            'hoy' => $hoy,
+            'citasHoy' => $citasHoy,
+            'citasPorEstado' => $citasPorEstado,
+            'citasPendientesHoy' => $citasPendientesHoy,
+            'alertasEvolucionPendiente' => $alertasEvolucionPendiente,
+            'proximaCita' => $proximaCita,
+            'totalPacientes' => Paciente::count(),
+            'ortodonciaActiva' => Ortodoncia::where('estado', 'activo')->count(),
+            'protesisActiva' => Protesis::activa()->count(),
+            'limpiezasActivas' => Limpieza::where('estado', 'activa')->count(),
+        ]);
+    }
 }

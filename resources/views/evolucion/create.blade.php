@@ -4,7 +4,7 @@
 <div class="container py-4">
 
     {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
             <h3 class="header-title mb-0">
                 <i class="bi bi-file-medical me-2 text-primary"></i>
@@ -72,7 +72,7 @@
         </div>
 
         {{-- Botones --}}
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <button type="button" id="btnAbrirFirma" class="btn btn-success shadow-sm">
                 <i class="bi bi-save me-1"></i> Guardar Nota Evolutiva
             </button>
@@ -85,12 +85,12 @@
 </div>
 
 {{-- ===== MODAL FIRMA ===== --}}
-<div class="modal fade" id="modalFirma" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade" id="modalFirma" tabindex="-1" aria-labelledby="tituloModalFirma">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title">Firma del Paciente</h5>
+                <h5 id="tituloModalFirma" class="modal-title">Firma del Paciente</h5>
             </div>
 
             <div class="modal-body text-center">
@@ -99,7 +99,7 @@
                     Acepto tratamiento y evolución descrita
                 </p>
 
-                <canvas id="canvasFirma" style="border:1px solid #ccc; border-radius:6px; width:100%; height:250px;"></canvas>
+                <canvas id="canvasFirma" class="signature-pad border rounded" aria-label="Firma del paciente"></canvas>
 
                 <button type="button" class="btn btn-warning mt-3 shadow-sm" id="limpiarFirma">
                     <i class="bi bi-trash me-1"></i> Limpiar
@@ -108,6 +108,7 @@
             </div>
 
             <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary shadow-sm" id="guardarConFirma">
                     <i class="bi bi-check-circle me-1"></i> Guardar con Firma
                 </button>
@@ -141,9 +142,7 @@ document.getElementById('btnAbrirFirma').addEventListener('click', () => {
 // Inicializar canvas al abrir modal
 document.getElementById('modalFirma').addEventListener('shown.bs.modal', () => {
     const canvas = document.getElementById('canvasFirma');
-    canvas.width = canvas.offsetWidth;
-    canvas.height = 250;
-    signaturePad = new SignaturePad(canvas);
+    signaturePad = window.createSignaturePad(canvas);
 });
 
 // Limpiar firma

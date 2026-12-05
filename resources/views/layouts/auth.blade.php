@@ -13,7 +13,7 @@
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800">
+<body class="auth-layout min-h-screen bg-slate-50 text-slate-800">
     @yield('content')
 </body>
 </html>

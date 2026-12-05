@@ -1,4 +1,4 @@
-<nav class="bg-white shadow-md border-b border-gray-200">
+<nav class="app-navigation bg-white shadow-md border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-6">
         <div class="flex justify-between h-16 items-center">
 
@@ -11,7 +11,7 @@
                 </a>
 
                 {{-- LINKS PRINCIPALES --}}
-                <div class="hidden md:flex items-center gap-8 font-semibold text-gray-700">
+                <div class="d-none d-lg-flex items-center gap-8 font-semibold text-gray-700">
                     <a href="{{ route('dashboard') }}"
                        class="{{ request()->routeIs('dashboard') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
                         Dashboard
@@ -35,12 +35,12 @@
             </div>
 
             {{-- DERECHA: USUARIO + DROPDOWN --}}
-            <div class="flex items-center gap-4 relative">
+            <div class="d-none d-lg-flex items-center gap-4 relative">
 
                 {{-- NOMBRE --}}
-                <div class="hidden sm:flex flex-col text-right">
-                    <span class="font-semibold text-gray-800">{{ Auth::user()->name }}</span>
-                    <span class="text-gray-500 text-sm">{{ Auth::user()->email }}</span>
+                <div class="app-navigation__user flex flex-col text-right">
+                    <span class="font-semibold text-gray-800 text-truncate" title="{{ Auth::user()->name }}">{{ Auth::user()->name }}</span>
+                    <span class="text-gray-500 text-sm text-truncate" title="{{ Auth::user()->email }}">{{ Auth::user()->email }}</span>
                 </div>
 
                 {{-- DROPDOWN PREMIUM --}}
@@ -75,41 +75,70 @@
                         </form>
                     </div>
                 </div>
-
-
             </div>
 
+            <button type="button" class="app-menu-toggle d-lg-none"
+                    data-bs-toggle="offcanvas" data-bs-target="#app-mobile-menu"
+                    aria-controls="app-mobile-menu" aria-haspopup="dialog">
+                <i class="bi bi-list" aria-hidden="true"></i>
+                Menú
+            </button>
         </div>
     </div>
+</nav>
 
-    {{-- MOBILE MENU --}}
-    <div x-data="{ open: false }" class="md:hidden border-t border-gray-200">
-        <div class="flex justify-between items-center px-6 py-3">
-            <div>
-                <button @click="open = !open" class="text-gray-700 focus:outline-none">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': !open}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        <path :class="{'hidden': !open, 'inline-flex': open}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+@php
+    $isAgenda = request()->routeIs('citas.calendario');
+    $mobileLinks = [
+        ['dashboard', 'bi-speedometer2', 'Dashboard', request()->routeIs('dashboard')],
+        ['pacientes.index', 'bi-people', 'Pacientes', request()->routeIs('pacientes.*')],
+        ['citas.index', 'bi-calendar-check', 'Citas', !$isAgenda && request()->routeIs('citas.*', 'evolucion.*')],
+        ['citas.calendario', 'bi-calendar-week', 'Agenda', $isAgenda],
+    ];
+@endphp
+
+<div id="app-mobile-menu" class="offcanvas-lg offcanvas-end d-lg-none app-mobile-menu"
+     tabindex="-1" aria-labelledby="app-mobile-menu-title">
+    <div class="offcanvas-header">
+        <h2 id="app-mobile-menu-title" class="offcanvas-title">Menú</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                data-bs-target="#app-mobile-menu" aria-label="Cerrar menú"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <nav class="app-mobile-menu__links" aria-label="Navegación principal">
+            @foreach ($mobileLinks as [$route, $icon, $label, $active])
+                <a href="{{ route($route) }}" class="app-mobile-menu__link"
+                   @if ($active) aria-current="{{ request()->routeIs($route) ? 'page' : 'location' }}" @endif>
+                    <i class="bi {{ $icon }} app-mobile-menu__icon" aria-hidden="true"></i>
+                    <span>{{ $label }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="app-mobile-menu__account">
+            <div class="app-mobile-menu__user">
+                <i class="bi bi-person-circle app-mobile-menu__icon" aria-hidden="true"></i>
+                <div>
+                    <p class="app-mobile-menu__name">{{ Auth::user()->name }}</p>
+                    <p class="app-mobile-menu__email">{{ Auth::user()->email }}</p>
+                </div>
             </div>
-        </div>
 
-        <div x-show="open" class="px-6 pb-4 space-y-2">
-            <a href="{{ route('dashboard') }}" class="block py-2 text-gray-700 hover:text-blue-600 transition">Dashboard</a>
-            <a href="{{ route('pacientes.index') }}" class="block py-2 text-gray-700 hover:text-blue-600 transition">Pacientes</a>
-            <a href="{{ route('citas.index') }}" class="block py-2 text-gray-700 hover:text-blue-600 transition">Citas</a>
-            <a href="{{ route('citas.calendario') }}" class="block py-2 text-gray-700 hover:text-blue-600 transition">Agenda</a>
-
-            <div class="border-t border-gray-200 mt-2 pt-2">
-                <a href="{{ route('profile.edit') }}" class="block py-2 text-gray-700 hover:text-blue-600 transition">Perfil</a>
+            <div class="app-mobile-menu__links">
+                <a href="{{ route('profile.edit') }}" class="app-mobile-menu__link"
+                   @if (request()->routeIs('profile.edit')) aria-current="page" @endif>
+                    <i class="bi bi-person app-mobile-menu__icon" aria-hidden="true"></i>
+                    <span>Perfil</span>
+                </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="w-full text-left py-2 text-red-600 hover:bg-red-50 transition">
-                        Cerrar sesión
+                    <button type="submit" class="app-mobile-menu__link app-mobile-menu__logout">
+                        <i class="bi bi-box-arrow-right app-mobile-menu__icon" aria-hidden="true"></i>
+                        <span>Cerrar sesión</span>
                     </button>
                 </form>
             </div>
         </div>
     </div>
-</nav>
+</div>

@@ -1,5 +1,4 @@
 @extends('layouts.app')
-@vite(['resources/js/odontograma.js'])
 @php
     $plan = $planActivo;
 @endphp
@@ -8,7 +7,7 @@
 <div class="container py-4">
 
 {{-- ===== HEADER ===== --}}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
 
     <div>
         <h3 class="header-title mb-0">
@@ -162,9 +161,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <div class="card-body bg-light bg-opacity-25">
 
-    <div class="text-center p-2 bg-white rounded shadow-sm">
+    <div class="odontograma-scroll clinical-scroll p-2 bg-white rounded shadow-sm"
+         role="region" aria-label="Odontograma interactivo" tabindex="0">
         @include('odontograma.svg', ['paciente' => $paciente])
     </div>
+    <p class="odontograma-scroll-hint small text-muted mt-2 mb-0">Desliza para ver todos los dientes.</p>
 
     {{-- 🔹 LEYENDA PROFESIONAL --}}
     <div class="mt-3">
@@ -203,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         TABS INFERIORES
 ========================== --}}
 
-<ul class="nav nav-tabs tabs-premium border-0">
+<ul class="nav nav-tabs tabs-premium clinical-tabs border-0" aria-label="Secciones del expediente dental">
 
 <li class="nav-item">
 <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#historia">
@@ -231,8 +232,8 @@ Pagos
 <i class="fa-solid fa-folder-open me-1"></i>
 Planes Anteriores
 </button>
-@if($paciente->es_ortodoncia == 1)
 </li>
+@if($paciente->es_ortodoncia == 1)
 <li class="nav-item">
     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ortodoncia">
         <i class="fa-solid fa-tooth me-1"></i>
@@ -261,7 +262,7 @@ Planes Anteriores
 
 </ul>
 
-<div class="tab-content tab-content-premium p-3">
+<div class="tab-content tab-content-premium p-2 p-sm-3">
 
 {{-- ========= TAB 1 : HISTORIA PREMIUM ========= --}}
 <div class="tab-pane fade show active" id="historia">
@@ -292,7 +293,7 @@ Planes Anteriores
 {{-- 🔹 TIMELINE + TABLA --}}
 <div class="card border-0 shadow-sm">
 <div class="card-header bg-info bg-opacity-25 py-2">
-<div class="d-flex justify-content-between align-items-center">
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
 
     <div>
         <i class="fa-solid fa-tooth me-1"></i>
@@ -341,7 +342,7 @@ Planes Anteriores
 
 <div class="card-body p-0">
 
-<div class="table-responsive">
+<div class="table-responsive clinical-scroll" role="region" aria-label="Historia odontológica" tabindex="0">
 <table class="table table-hover align-middle mb-0">
 
 <thead class="bg-light small">
@@ -414,8 +415,8 @@ Planes Anteriores
 
 
 {{-- ========= MODAL ========= --}}
-<div class="modal fade" id="modalDiente">
-<div class="modal-dialog">
+<div class="modal fade" id="modalDiente" tabindex="-1" aria-labelledby="tituloModalDiente">
+<div class="modal-dialog modal-dialog-scrollable">
 <div class="modal-content">
 
 <form id="formDiente" method="POST"
@@ -429,13 +430,15 @@ value="{{ $paciente->id }}">
 id="inputDiente">
 
 <div class="modal-header bg-primary text-white">
-<h5>Diente:
+<h5 id="tituloModalDiente" class="modal-title">Diente:
 <span id="dienteSeleccionado"></span>
 </h5>
+<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
 </div>
 
 <div class="modal-body">
 
+<label class="form-label" for="estadoDiente">Estado</label>
 <select id="estadoDiente" name="estado" class="form-select">
 
 <option value="sano">Sano</option>
@@ -447,15 +450,16 @@ id="inputDiente">
 
 </select>
 
+<label class="form-label mt-2" for="observacionesDiente">Observaciones</label>
 <textarea id="observacionesDiente"
 name="observaciones"
-class="form-control mt-2"
-placeholder="Observaciones"></textarea>
+class="form-control"></textarea>
 
 </div>
 
 <div class="modal-footer">
-<button class="btn btn-primary">
+<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+<button type="submit" class="btn btn-primary">
 Guardar
 </button>
 </div>
@@ -495,7 +499,7 @@ Guardar
     <input type="hidden" name="paciente_id" value="{{ $paciente->id }}">
 
     <div class="card border-0 shadow-sm mb-3">
-        <div class="card-body py-2 d-flex justify-content-between align-items-center">
+        <div class="card-body py-2 d-flex flex-wrap gap-2 justify-content-between align-items-center">
 
             <div>
                 <h6 class="mb-0">
@@ -593,7 +597,7 @@ $avance = $totalItems > 0
 
 <div class="card-body py-2">
 
-<div class="d-flex justify-content-between align-items-center mb-2">
+<div class="treatment-card-layout d-flex flex-wrap justify-content-between align-items-center mb-2">
 
     <div>
         <h6 class="mb-0">
@@ -606,7 +610,7 @@ $avance = $totalItems > 0
         </small>
     </div>
 
-    <div class="d-flex gap-2">
+    <div class="treatment-actions d-flex flex-wrap align-items-center gap-2">
 
     @if($plan->aceptado)
 
@@ -873,8 +877,8 @@ Terminar tratamiento
 
 @if($plan)
 {{-- ===== MODAL FIRMA ===== --}}
-<div class="modal fade" id="modalFirmaPlan">
-<div class="modal-dialog modal-lg">
+<div class="modal fade" id="modalFirmaPlan" tabindex="-1" aria-labelledby="tituloModalFirmaPlan">
+<div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
 <div class="modal-content">
 
 <form id="formFirmaPlan" method="POST"
@@ -884,7 +888,7 @@ Terminar tratamiento
 <input type="hidden" name="plan_id" value="{{ $plan->id }}">
 
 <div class="modal-header bg-success text-white">
-<h5 class="modal-title">
+<h5 id="tituloModalFirmaPlan" class="modal-title">
 <i class="fa-solid fa-file-signature me-1"></i>
 Aceptación del Plan de Tratamiento
 </h5>
@@ -898,8 +902,7 @@ de tratamiento propuesto y acepta voluntariamente su realización.
 </p>
 
 <div class="border rounded p-2 text-center">
-    <canvas id="canvasFirmaPlan"
-            style="border:1px solid #ccc; border-radius:6px; width:100%; height:250px;">
+    <canvas id="canvasFirmaPlan" class="signature-pad border rounded" aria-label="Firma del paciente">
     </canvas>
 </div>
 
@@ -945,9 +948,7 @@ if (modalFirmaPlan) {
 
     modalFirmaPlan.addEventListener('shown.bs.modal', () => {
         const canvas = document.getElementById('canvasFirmaPlan');
-        canvas.width = canvas.offsetWidth;
-        canvas.height = 250;
-        signaturePadPlan = new SignaturePad(canvas);
+        signaturePadPlan = window.createSignaturePad(canvas);
     });
 
     document.getElementById('limpiarFirmaPlan')
@@ -1093,7 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
 @else
 
 
-<div class="table-responsive">
+<div class="table-responsive clinical-scroll" role="region" aria-label="Pagos del plan activo" tabindex="0">
 <table class="table table-hover align-middle mb-0 table-payments">
 
     <thead class="bg-light">
@@ -1174,7 +1175,7 @@ document.addEventListener('DOMContentLoaded', () => {
 {{-- ===== MODAL PAGOS ===== --}}
 @if($plan)
 <div class="modal fade" id="modalPago">
-<div class="modal-dialog">
+<div class="modal-dialog modal-dialog-scrollable">
 <div class="modal-content">
 
 <form method="POST" action="{{ route('plan.pago') }}">
@@ -1324,7 +1325,7 @@ Guardar Pago
         </div>
 
         {{-- ITEMS --}}
-        <div class="table-responsive mb-3">
+        <div class="table-responsive mb-3 clinical-scroll" role="region" aria-label="Tratamientos del plan anterior" tabindex="0">
             <table class="table table-sm table-hover align-middle">
 
                 <thead class="bg-light">
@@ -1363,7 +1364,7 @@ Guardar Pago
             Historial de pagos
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive clinical-scroll" role="region" aria-label="Pagos del plan anterior" tabindex="0">
             <table class="table table-sm align-middle">
 
                 <thead class="bg-light">
@@ -1838,7 +1839,7 @@ Guardar Pago
 
         <div class="card-body p-0">
 
-            <div class="table-responsive">
+            <div class="table-responsive clinical-scroll" role="region" aria-label="Citas de ortodoncia" tabindex="0">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light small">
                         <tr>

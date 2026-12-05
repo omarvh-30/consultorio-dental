@@ -4,17 +4,17 @@
 <div class="container py-4">
 
     {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="header-title mb-0">
+            <h1 class="h3 header-title mb-0">
                 <i class="fa-solid fa-calendar-check me-2 text-primary"></i>
                 Citas
-            </h3>
+            </h1>
             <div class="subtitle">Gestión de citas clínicas</div>
         </div>
 
         <a href="{{ route('citas.create') }}" class="btn btn-primary shadow-sm">
-            <i class="bi bi-person-plus"></i> Nueva Cita
+            <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva cita
         </a>
     </div>
 
@@ -26,180 +26,182 @@
         </div>
     @endif
 
-    {{-- ===== FILTROS ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-body">
-            <form method="GET" class="row g-3 align-items-end">
+    @php
+        $fechaActiva = isset($filtros['fecha']) ? \Carbon\CarbonImmutable::parse($filtros['fecha'])->format('d/m/Y') : '';
+        $filtrosActivos = array_intersect_key([
+            'q' => 'Búsqueda: ' . ($filtros['q'] ?? ''),
+            'periodo' => $periodos[$filtros['periodo'] ?? ''] ?? '',
+            'estado' => 'Estado: ' . ($estados[$filtros['estado'] ?? ''] ?? ''),
+            'fecha' => 'Fecha: ' . $fechaActiva,
+            'paciente' => 'Paciente: ' . ($filtros['paciente'] ?? ''),
+        ], $filtros);
+    @endphp
 
-                {{-- Paciente --}}
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Paciente</label>
-                    <input type="text"
-                           name="paciente"
-                           value="{{ request('paciente') }}"
-                           class="form-control"
-                           placeholder="Buscar por nombre">
-                </div>
+    <x-list-search form-id="buscar-citas" route-name="citas.index" search-label="Buscar citas"
+                   placeholder="Paciente o motivo" :filters="$filtros" :active-labels="$filtrosActivos"
+                   :total="$citas->count()" singular="cita" plural="citas">
+        <x-slot:hidden>
+            @if (isset($filtros['paciente']))
+                <input type="hidden" name="paciente" value="{{ $filtros['paciente'] }}">
+            @endif
+        </x-slot:hidden>
 
-                {{-- Fecha --}}
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Fecha</label>
-                    <input type="date"
-                           name="fecha"
-                           value="{{ request('fecha') }}"
-                           class="form-control">
-                </div>
+        <x-slot:shortcuts>
+            <fieldset class="d-flex flex-wrap gap-2">
+                <legend class="visually-hidden">Periodo de las citas</legend>
+                @foreach (['' => 'Cualquier fecha'] + $periodos as $valor => $etiqueta)
+                    <input type="radio" class="btn-check" name="periodo" value="{{ $valor }}"
+                           id="citas-periodo-{{ $valor ?: 'todos' }}"
+                           @checked(!isset($filtros['fecha']) && ($filtros['periodo'] ?? '') === $valor)>
+                    <label class="btn btn-outline-secondary" for="citas-periodo-{{ $valor ?: 'todos' }}">{{ $etiqueta }}</label>
+                @endforeach
+            </fieldset>
+        </x-slot:shortcuts>
 
-                {{-- Estado --}}
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Estado</label>
-                    <select name="estado" class="form-select">
-                        <option value="">Todos</option>
-                        <option value="programada" {{ request('estado')=='programada' ? 'selected' : '' }}>Programadas</option>
-                        <option value="atendida" {{ request('estado')=='atendida' ? 'selected' : '' }}>Atendidas</option>
-                        <option value="cancelada" {{ request('estado')=='cancelada' ? 'selected' : '' }}>Canceladas</option>
-                    </select>
-                </div>
-
-                {{-- Botones --}}
-                <div class="col-md-2 d-flex gap-2">
-                    <button class="btn btn-primary w-100" title="Buscar">
-                        <i class="bi bi-search"></i>
-                    </button>
-
-                    @if(request()->hasAny(['paciente','fecha','estado']))
-                        <a href="{{ route('citas.index') }}"
-                           class="btn btn-light w-100"
-                           title="Limpiar filtros">
-                            <i class="bi bi-x-lg"></i>
-                        </a>
-                    @endif
-                </div>
-
-            </form>
+        <div class="list-search__field">
+            <label for="citas-estado" class="form-label small fw-semibold mb-1">Estado</label>
+            <select id="citas-estado" name="estado" class="form-select">
+                <option value="">Todos los estados</option>
+                @foreach ($estados as $valor => $etiqueta)
+                    <option value="{{ $valor }}" @selected(($filtros['estado'] ?? '') === $valor)>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
         </div>
-    </div>
 
-    {{-- ===== TABLA ===== --}}
-    <div class="card shadow-soft">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-info">
-                        <tr>
-                            <th>Paciente</th>
-                            <th>Fecha / Hora</th>
-                            <th>Motivo</th>
-                            <th class="text-center">Estado</th>
-                            <th class="text-center" width="220">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($citas as $cita)
-                            <tr>
-                                <td>{{ $cita->paciente->nombre }}</td>
-                                <td>{{ date('d/m/Y H:i', strtotime($cita->fecha_hora)) }}</td>
-                                <td>{{ $cita->motivo }}</td>
+        <div class="list-search__field">
+            <label for="citas-fecha" class="form-label small fw-semibold mb-1">Fecha exacta</label>
+            <input id="citas-fecha" type="date" name="fecha" class="form-control" value="{{ $filtros['fecha'] ?? '' }}">
+        </div>
+    </x-list-search>
 
-                                {{-- ===== ESTADO ===== --}}
-                                <td class="text-center">
-                                    @if($cita->estado === 'programada')
-                                        <span class="badge bg-warning text-dark mb-2 d-block shadow-sm">
-                                            Programada
-                                        </span>
-
-                                        <div class="d-flex justify-content-center gap-1 mt-1">
-                                            {{-- ATENDER --}}
-                                            <form action="{{ route('citas.atender', $cita) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button class="btn btn-success btn-sm rounded-circle shadow-sm"
-                                                        title="Marcar como atendida"
-                                                        onclick="return confirm('¿Marcar como atendida?')">
-                                                    <i class="bi bi-check"></i>
-                                                </button>
-                                            </form>
-
-                                            {{-- CANCELAR --}}
-                                            <form action="{{ route('citas.cancelar', $cita) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button class="btn btn-danger btn-sm rounded-circle shadow-sm"
-                                                        title="Cancelar cita"
-                                                        onclick="return confirm('¿Cancelar cita?')">
-                                                    <i class="bi bi-x"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-
-                                    @elseif($cita->estado === 'atendida')
-                                        <span class="badge bg-success shadow-sm">
-                                            <i class="bi bi-check-circle me-1"></i> Atendida
-                                        </span>
-                                    @else
-                                        <span class="badge bg-danger shadow-sm">
-                                            <i class="bi bi-x-circle me-1"></i> Cancelada
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- ===== ACCIONES ===== --}}
-                                <td class="text-center">
-                                    {{-- VER --}}
-                                    <a href="{{ route('citas.show', $cita) }}" class="btn btn-outline-info btn-icon btn-sm"
-                                       title="Ver cita">
-                                        <i class="bi bi-eye"></i>
+    @fragment('resultados-busqueda')
+    <div id="buscar-citas-resultados" class="record-list">
+        <table class="table table-hover align-middle mb-0 record-table" role="table" aria-label="Citas">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Paciente y motivo</th>
+                    <th scope="col" role="columnheader">Fecha y hora</th>
+                    <th scope="col" role="columnheader">Estado</th>
+                    <th scope="col" role="columnheader" class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                @forelse ($citas as $cita)
+                    <tr role="row">
+                        <td class="record-table__title" role="cell">
+                            <div class="record-identity">
+                                <x-record-avatar :name="$cita->paciente->nombre" />
+                                <div>
+                                    <a href="{{ route('citas.show', $cita) }}" class="record-identity__name">
+                                        {{ $cita->paciente->nombre }}
                                     </a>
-
-                                    {{-- EDITAR (solo si NO está atendida) --}}
-                                    @if($cita->estado !== 'atendida')
-                                        <a href="{{ route('citas.edit', $cita) }}" class="btn btn-outline-warning btn-icon btn-sm"
-                                           title="Editar cita">
-                                            <i class="bi bi-pencil-square"></i>
+                                    <p class="record-identity__caption">{{ $cita->motivo }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td role="cell">
+                            <span class="record-table__label" aria-hidden="true">Fecha y hora</span>
+                            <time datetime="{{ $cita->fecha_hora->toIso8601String() }}" class="record-date">
+                                <strong>{{ $cita->fecha_hora->format('H:i') }}</strong>
+                                <span>{{ $cita->fecha_hora->format('d/m/Y') }}</span>
+                            </time>
+                        </td>
+                        <td role="cell">
+                            <span class="record-table__label" aria-hidden="true">Estado</span>
+                            <x-appointment-status :status="$cita->estado" />
+                        </td>
+                        <td class="record-table__actions" role="cell">
+                            <x-record-actions :label="'Más acciones de la cita de ' . $cita->paciente->nombre">
+                                <x-slot:primary>
+                                    @if ($cita->estado === 'programada')
+                                        <form action="{{ route('citas.atender', $cita) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    onclick="return confirm('¿Marcar como atendida?')">
+                                                <i class="bi bi-check2" aria-hidden="true"></i> Atender
+                                            </button>
+                                        </form>
+                                    @elseif ($cita->estado === 'atendida')
+                                        <a href="{{ route('evolucion.create', $cita) }}"
+                                           class="btn btn-sm {{ $cita->evolucion_exists ? 'btn-outline-primary' : 'btn-primary' }}">
+                                            <i class="bi bi-file-medical" aria-hidden="true"></i>
+                                            {{ $cita->evolucion_exists ? 'Ver nota clínica' : 'Registrar nota' }}
+                                        </a>
+                                    @else
+                                        <a href="{{ route('citas.show', $cita) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye" aria-hidden="true"></i> Ver cita
                                         </a>
                                     @endif
-
-                                    {{-- ELIMINAR --}}
-                                    <form action="{{ route('citas.destroy', $cita) }}" method="POST" class="d-inline">
+                                </x-slot:primary>
+                                @unless ($cita->estado === 'cancelada')
+                                    <li>
+                                        <a href="{{ route('citas.show', $cita) }}" class="dropdown-item">
+                                            <i class="bi bi-eye" aria-hidden="true"></i> Ver cita
+                                        </a>
+                                    </li>
+                                @endunless
+                                @if ($cita->estado !== 'atendida')
+                                    <li>
+                                        <a href="{{ route('citas.edit', $cita) }}" class="dropdown-item">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Editar cita
+                                        </a>
+                                    </li>
+                                @endif
+                                <li>
+                                    <a href="{{ route('pacientes.odontograma', $cita->paciente) }}" class="dropdown-item">
+                                        <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                @if ($cita->estado === 'programada')
+                                    <li>
+                                        <form action="{{ route('citas.cancelar', $cita) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="dropdown-item text-danger"
+                                                    onclick="return confirm('¿Cancelar cita?')">
+                                                <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar cita
+                                            </button>
+                                        </form>
+                                    </li>
+                                @endif
+                                <li>
+                                    <form action="{{ route('citas.destroy', $cita) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn btn-outline-danger btn-icon btn-sm"
-                                                title="Eliminar cita"
+                                        <button type="submit" class="dropdown-item text-danger"
                                                 onclick="return confirm('¿Eliminar cita?')">
-                                            <i class="bi bi-dash-circle"></i>
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Eliminar cita
                                         </button>
                                     </form>
-
-                                    {{-- ODONTOGRAMA --}}
-                                    <a href="{{ route('pacientes.odontograma', $cita->paciente_id) }}"
-                                       class="btn btn-outline-dark btn-icon btn-sm"
-                                       title="Ver odontograma">
-                                        <i class="fa-solid fa-teeth-open"></i>
-                                    </a>
-
-                                    {{-- HISTORIA CLÍNICA solo si está atendida --}}
-                                    @if($cita->estado === 'atendida')
-                                        <a href="{{ route('evolucion.create', $cita) }}"
-                                           class="btn btn-sm btn-icon {{ $cita->evolucion ? 'btn-outline-success' : 'btn-primary' }}"
-                                           title="{{ $cita->evolucion ? 'Ver nota evolutiva' : 'Crear nota evolutiva' }}">
-                                            <i class="bi bi-file-medical"></i>
-                                        </a>
-                                    @endif
-                                </td>
-
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    No hay citas registradas
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                                </li>
+                            </x-record-actions>
+                        </td>
+                    </tr>
+                @empty
+                    <tr role="row">
+                        <td colspan="4" class="record-table__empty" role="cell">
+                            {{ $filtros ? 'No hay citas que coincidan con los filtros.' : 'No hay citas registradas' }}
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+    @endfragment
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('buscar-citas').addEventListener('change', event => {
+        if (event.target.name !== 'periodo') return;
+
+        const form = event.currentTarget;
+        form.elements.fecha.value = '';
+        form.requestSubmit();
+    });
+</script>
+@endpush

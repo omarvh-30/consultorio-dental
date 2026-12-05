@@ -1,458 +1,274 @@
-
 @extends('layouts.app')
 
 @section('content')
+@php
+    $estados = [
+        'programada' => ['Programada', 'Programadas'],
+        'atendida' => ['Atendida', 'Atendidas'],
+        'cancelada' => ['Cancelada', 'Canceladas'],
+    ];
 
-{{-- ================= HEADER ================= --}}
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    $indicadores = [
+        ['Pacientes registrados', $totalPacientes, 'fa-users', 'principal'],
+        ['Citas de hoy', $citasHoy->count(), 'fa-calendar-day', 'principal'],
+        ['Ortodoncias activas', $ortodonciaActiva, 'fa-tooth', 'ortodoncia'],
+        ['Prótesis activas', $protesisActiva, 'fa-teeth-open', 'protesis'],
+        ['Limpiezas activas', $limpiezasActivas, 'fa-spray-can-sparkles', 'limpieza'],
+    ];
+@endphp
+
+<div class="clinic-dashboard container py-4">
+    <header class="clinic-dashboard__hero">
         <div>
-            <h3 class="header-title mb-0">
-                <i class="fa-solid fa-chart-line me-2 text-primary"></i>
-                Panel Clínico
-            </h3>
-            <div class="subtitle">
-                Control general del consultorio dental
+            <p class="clinic-dashboard__date">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <time datetime="{{ $hoy->toDateString() }}">
+                    {{ ucfirst($hoy->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY')) }}
+                </time>
+            </p>
+            <h1>Panel clínico</h1>
+
+            <div class="clinic-dashboard__hero-actions d-flex flex-wrap gap-2">
+                <a href="{{ route('citas.create') }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i> Agendar cita
+                </a>
+                <a href="{{ route('pacientes.create') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-person-plus me-1" aria-hidden="true"></i> Nuevo paciente
+                </a>
             </div>
         </div>
-    </div>
-</div>
 
-{{-- ================= ACCESOS RÁPIDOS SUPERIORES ================= --}}
-<div class="container mb-6 animate-fade-in">
-<div class="rounded-2xl card-surface
-            border border-secondary-subtle
-            shadow-[0_10px_30px_rgba(0,0,0,.08)]
-            px-6 py-4">
+        <section class="clinic-dashboard__next" aria-labelledby="dashboard-next-title">
+            <h2 id="dashboard-next-title">
+                <i class="bi bi-clock me-1" aria-hidden="true"></i> Próxima cita
+            </h2>
 
+            @if ($proximaCita)
+                <time class="clinic-dashboard__next-time" datetime="{{ $proximaCita->fecha_hora->toIso8601String() }}">
+                    {{ $proximaCita->fecha_hora->format('H:i') }}
+                </time>
+                <p class="clinic-dashboard__next-date">
+                    {{ $proximaCita->fecha_hora->isSameDay($hoy)
+                        ? 'Hoy'
+                        : ucfirst($proximaCita->fecha_hora->locale('es')->isoFormat('dddd D [de] MMMM')) }}
+                </p>
+                <a class="clinic-dashboard__next-patient" href="{{ route('citas.show', $proximaCita) }}">
+                    {{ $proximaCita->paciente->nombre }}
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+                <p class="clinic-dashboard__next-date">{{ $proximaCita->motivo }}</p>
+            @else
+                <p class="mb-0">Sin citas próximas programadas.</p>
+            @endif
+        </section>
+    </header>
 
-        <div class="flex flex-wrap gap-4 justify-between">
+    <dl class="clinic-dashboard__metrics" aria-label="Resumen del consultorio">
+        @foreach ($indicadores as [$etiqueta, $valor, $icono, $tono])
+            <div class="clinic-dashboard__metric clinic-dashboard__tone--{{ $tono }}">
+                <span class="clinic-dashboard__icon" aria-hidden="true">
+                    <i class="fa-solid {{ $icono }}"></i>
+                </span>
+                <dt>{{ $etiqueta }}</dt>
+                <dd>{{ number_format($valor) }}</dd>
+            </div>
+        @endforeach
+    </dl>
 
-            <a href="{{ route('pacientes.create') }}"
-               class="flex items-center gap-3 px-5 py-3 rounded-xl border
-                      transition hover:bg-blue-50 hover:-translate-y-0.5 hover:shadow">
-                <i class="fa-solid fa-user-plus text-blue-600 text-lg"></i>
-                <span class="text-sm font-semibold">Nuevo paciente</span>
-            </a>
-
-            <a href="{{ route('citas.create') }}"
-               class="flex items-center gap-3 px-5 py-3 rounded-xl border
-                      transition hover:bg-indigo-50 hover:-translate-y-0.5 hover:shadow">
-                <i class="fa-solid fa-calendar-plus text-indigo-600 text-lg"></i>
-                <span class="text-sm font-semibold">Agendar cita</span>
-            </a>
-
-            <a href="#"
-               data-bs-toggle="modal"
-               data-bs-target="#modalBuscarPaciente"
-               data-destino="odontograma"
-               data-titulo="Seleccionar paciente – Odontograma"
-               data-icono="fa-tooth"
-               class="flex items-center gap-3 px-5 py-3 rounded-xl border
-                      transition hover:bg-green-50 hover:-translate-y-0.5 hover:shadow">
-                <i class="fa-solid fa-tooth text-green-600 text-lg"></i>
-                <span class="text-sm font-semibold">Atención clínica</span>
-            </a>
-
-            <a href="#"
-               data-bs-toggle="modal"
-               data-bs-target="#modalBuscarPaciente"
-               data-destino="expediente"
-               data-titulo="Seleccionar paciente – Expediente clínico"
-               data-icono="fa-file-medical"
-               class="flex items-center gap-3 px-5 py-3 rounded-xl border
-                      transition hover:bg-gray-100 hover:-translate-y-0.5 hover:shadow">
-                <i class="fa-solid fa-file-medical text-gray-600 text-lg"></i>
-                <span class="text-sm font-semibold">Expediente clínico</span>
-            </a>
-
-        </div>
-    </div>
-</div>
-
-    {{-- ================= CONTENIDO ================= --}}
-    <div>
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-10">
-
-            {{-- ================= CARDS RESUMEN ================= --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-6">
-
-                {{-- PACIENTES --}}
-                <div class="relative rounded-2xl card-surface
-                    border border-secondary-subtle
-                    shadow-sm
-                    p-6
-                    overflow-hidden
-                    transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gray-400"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500">Pacientes</span>
-                        <i class="fa-solid fa-users text-gray-300"></i>
-                    </div>
-                    <p class="text-4xl font-bold tracking-tight mt-4">
-                        {{ $totalPacientes }}
-                    </p>
-                    <p class="text-xs uppercase tracking-wide text-gray-400 mt-1">
-                        Registrados
-                    </p>
-                </div>
-
-                {{-- CITAS HOY --}}
-                <div class="relative rounded-2xl card-surface
-                    border border-secondary-subtle
-                    shadow-sm
-                    p-6
-                    overflow-hidden
-                    transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-blue-500"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500">Citas hoy</span>
-                        <i class="fa-solid fa-calendar-check text-blue-400"></i>
-                    </div>
-                    <p class="text-4xl font-bold tracking-tight text-blue-600 mt-4">
-                        {{ $citasHoyCount }}
-                    </p>
-                    <p class="text-xs uppercase tracking-wide text-gray-400 mt-1">
-                        Agenda activa
-                    </p>
-                </div>
-
-                {{-- PRÓXIMA CITA --}}
-                <div class="relative rounded-2xl card-surface
-                    border border-secondary-subtle
-                    shadow-sm
-                    p-6
-                    overflow-hidden
-                    transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-gray-300"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500">Próxima cita</span>
-                        <i class="fa-solid fa-clock text-gray-300"></i>
-                    </div>
-
-                    @if($proximaCita)
-                        <p class="text-lg font-semibold mt-4">
-                            {{ \Carbon\Carbon::parse($proximaCita->fecha_hora)->format('h:i A') }}
-                        </p>
-                        <p class="text-xs uppercase tracking-wide text-gray-400 mt-1">
-                            {{ $proximaCita->paciente->nombre }}
-                        </p>
-                    @else
-                        <p class="text-sm text-gray-400 mt-6">
-                            Sin citas próximas
-                        </p>
-                    @endif
-                </div>
-
-                {{-- ORTODONCIA --}}
-                <div class="relative rounded-2xl card-surface
-                    border border-secondary-subtle
-                    shadow-sm
-                    p-6
-                    overflow-hidden
-                    transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-green-500"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500">Ortodoncia activa</span>
-                        <i class="fa-solid fa-tooth text-green-400"></i>
-                    </div>
-                    <p class="text-4xl font-bold tracking-tight text-green-600 mt-4">
-                        {{ $ortodonciaActiva }}
-                    </p>
-                    <p class="text-xs uppercase tracking-wide text-gray-400 mt-1">
-                        En tratamiento
-                    </p>
-                </div>
-
-                {{-- PRÓTESIS --}}
-                <div class="relative rounded-2xl card-surface
-                    border border-secondary-subtle
-                    shadow-sm
-                    p-6
-                    overflow-hidden
-                    transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="absolute top-0 left-0 w-full h-1 bg-yellow-500"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm text-gray-500">Prótesis activa</span>
-                        <i class="fa-solid fa-teeth-open text-yellow-400"></i>
-                    </div>
-                    <p class="text-4xl font-bold tracking-tight text-yellow-600 mt-4">
-                        {{ $protesisActiva }}
-                    </p>
-                    <p class="text-xs uppercase tracking-wide text-gray-400 mt-1">
-                        En tratamiento
-                    </p>
-                </div>
-
-
+    <div class="clinic-dashboard__content">
+        <section class="clinic-dashboard__panel clinic-dashboard__agenda" aria-labelledby="dashboard-agenda-title">
+            <div class="clinic-dashboard__panel-header">
+                <h2 id="dashboard-agenda-title"><i class="bi bi-calendar-week" aria-hidden="true"></i> Agenda de hoy</h2>
+                <a href="{{ route('citas.calendario') }}" class="clinic-dashboard__section-link">
+                    Ver agenda <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
 
-
-
-            {{-- ================= AGENDA + ALERTAS ================= --}}
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-                {{-- AGENDA --}}
-                <div class="md:col-span-2 card-surface rounded-2xl border border-gray-100 shadow-sm animate-fade-in">
-                    <div class="px-6 py-4 border-b">
-                        <h3 class="font-semibold text-gray-800 dark:text-gray-200">
-                            Agenda del día
-                        </h3>
+            @if ($citasHoy->isNotEmpty())
+                <div class="clinic-dashboard__breakdown">
+                    <div class="clinic-dashboard__segments" aria-hidden="true">
+                        @foreach ($estados as $estado => $etiquetas)
+                            @if ($citasPorEstado->has($estado))
+                                <span class="clinic-dashboard__status--{{ $estado }}"
+                                      style="flex-grow: {{ $citasPorEstado[$estado]->count() }}"></span>
+                            @endif
+                        @endforeach
                     </div>
-
-                    <div class="divide-y">
-
-                        @forelse($citasHoy as $cita)
-
-                        @php
-                            $estadoUI = match($cita->estado) {
-                                'programada' => [
-                                    'dot'   => 'bg-yellow-500',
-                                    'badge' => 'bg-yellow-100 text-yellow-700',
-                                ],
-                                'atendida' => [
-                                    'dot'   => 'bg-green-500',
-                                    'badge' => 'bg-green-100 text-green-700',
-                                ],
-                                'cancelada' => [
-                                    'dot'   => 'bg-red-500',
-                                    'badge' => 'bg-red-100 text-red-700',
-                                ],
-                                default => [
-                                    'dot'   => 'bg-gray-400',
-                                    'badge' => 'bg-gray-100 text-gray-600',
-                                ],
-                            };
-                        @endphp
-
-                        <div class="px-6 py-4 flex gap-4 items-start agenda-row transition">
-
-                            {{-- Línea --}}
-                            <div class="flex flex-col items-center">
-                                <span class="w-3 h-3 rounded-full {{ $estadoUI['dot'] }} mt-1"></span>
-                                <span class="w-px h-full bg-gray-200"></span>
-                            </div>
-
-                            {{-- Info --}}
-                            <div class="flex-1 flex justify-between items-center">
-                                <div>
-                                    <p class="font-semibold">
-                                        {{ \Carbon\Carbon::parse($cita->fecha_hora)->format('h:i A') }}
-                                    </p>
-                                    <p class="text-sm text-gray-500">
-                                        <a href="{{ route('pacientes.odontograma', $cita->paciente->id) }}"
-                                        class="text-decoration-none text-gray-600 hover:text-primary">
-                                            {{ $cita->paciente->nombre }} · {{ $cita->motivo }}
-                                        </a>
-                                    </p>
-                                </div>
-                                <span class="text-xs px-3 py-1 rounded-full {{ $estadoUI['badge'] }}">
-                                    {{ ucfirst($cita->estado) }}
+                    <ul class="clinic-dashboard__legend">
+                        @foreach ($estados as $estado => [, $etiquetaPlural])
+                            <li class="clinic-dashboard__status--{{ $estado }}">
+                                <span class="clinic-dashboard__dot" aria-hidden="true"></span>
+                                {{ $etiquetaPlural }} <strong>{{ $citasPorEstado->get($estado)?->count() ?? 0 }}</strong>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+                <ul class="clinic-dashboard__timeline">
+                    @foreach ($citasHoy as $cita)
+                        <li class="clinic-dashboard__status--{{ $cita->estado }}">
+                            <a href="{{ route('pacientes.odontograma', $cita->paciente) }}" class="clinic-dashboard__appointment">
+                                <time datetime="{{ $cita->fecha_hora->toIso8601String() }}">{{ $cita->fecha_hora->format('H:i') }}</time>
+                                <span class="clinic-dashboard__appointment-details">
+                                    <strong>{{ $cita->paciente->nombre }}</strong>
+                                    <span>{{ $cita->motivo }}</span>
                                 </span>
-                            </div>
-                        </div>
+                                <span class="clinic-dashboard__status">{{ $estados[$cita->estado][0] }}</span>
+                                <i class="bi bi-chevron-right clinic-dashboard__chevron" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <p class="clinic-dashboard__empty">Hoy no hay citas registradas.</p>
+            @endif
+        </section>
 
-                        @empty
-                        <div class="px-6 py-6 text-center text-muted">
-                            No hay citas registradas para hoy
-                        </div>
-                        @endforelse
-
-                    </div>
-                </div>
-                {{-- ALERTAS CLÍNICAS --}}
-                <div class="card-surface rounded-2xl border border-gray-100 shadow-sm
-                            animate-fade-in [animation-delay:120ms]">
-
-                    <div class="px-6 py-4 border-b">
-                        <h3 class="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                            <i class="fa-solid fa-bell text-red-500"></i>
-                            Alertas clínicas
-                        </h3>
-                    </div>
-
-                    <div class="px-6 py-4 space-y-3 text-sm">
-
-                        {{-- 🔴 EVOLUCIÓN CLÍNICA PENDIENTE --}}
-                        @foreach($alertasEvolucionPendiente as $alerta)
-                            <div class="flex items-start gap-3 p-3 rounded-lg
-                                        bg-red-50 hover:bg-red-100 transition
-                                        animate-slide-in">
-
-                                <i class="fa-solid fa-file-circle-exclamation text-red-600 mt-1"></i>
-
-                                <a href="{{ route('evolucion.create', $alerta->id) }}"
-                                class="text-decoration-none text-red-700">
-
-                                    {{ $alerta->paciente->nombre }}
-
-                                    <span class="block text-xs text-red-500">
-                                        Evolución clínica pendiente
-                                    </span>
-                                </a>
-
-                            </div>
-                        @endforeach
-
-
-                        {{-- 🟠 CITA PENDIENTE DE ATENDER --}}
-                        @foreach($citasPendientesHoy as $cita)
-                            <div class="flex items-start gap-3 p-3 rounded-lg
-                                        bg-amber-50 hover:bg-amber-100 transition
-                                        animate-slide-in [animation-delay:80ms]">
-
-                                <i class="fa-solid fa-clock text-amber-600 mt-1"></i>
-
-                                <a href="{{ route('citas.edit', $cita->id) }}"
-                                class="text-decoration-none text-amber-700">
-
-                                    {{ $cita->paciente->nombre }}
-
-                                    <span class="block text-xs text-amber-500">
-                                        Cita pendiente de atención
-                                    </span>
-                                </a>
-
-                            </div>
-                        @endforeach
-
-
-                        {{-- ✅ SIN ALERTAS --}}
-                        @if($alertasEvolucionPendiente->isEmpty() && $citasPendientesHoy->isEmpty())
-                            <div class="text-center text-gray-400 py-6">
-                                <i class="fa-solid fa-circle-check text-green-500 mb-2"></i>
-                                <div>Sin alertas clínicas</div>
-                            </div>
-                        @endif
-
-                    </div>
-                </div>
+        <section class="clinic-dashboard__panel clinic-dashboard__shortcuts" aria-labelledby="dashboard-shortcuts-title">
+            <div class="clinic-dashboard__panel-header">
+                <h2 id="dashboard-shortcuts-title">Accesos clínicos</h2>
             </div>
 
-            {{-- ================= ARENGLOS ABAJO ================= --}}
-            <div >
+            <div class="clinic-dashboard__shortcut-list">
+                <button type="button" class="clinic-dashboard__shortcut clinic-dashboard__tone--ortodoncia"
+                        data-bs-toggle="modal" data-bs-target="#modalBuscarPaciente"
+                        data-patient-title="Seleccionar paciente para el odontograma"
+                        data-patient-url="{{ route('pacientes.odontograma', ['paciente' => 'PACIENTE_ID']) }}">
+                    <span class="clinic-dashboard__icon" aria-hidden="true"><i class="fa-solid fa-tooth"></i></span>
+                    <span><strong>Atención clínica</strong><small>Abre el odontograma</small></span>
+                    <i class="bi bi-chevron-right clinic-dashboard__chevron" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="clinic-dashboard__shortcut clinic-dashboard__tone--limpieza"
+                        data-bs-toggle="modal" data-bs-target="#modalBuscarPaciente"
+                        data-patient-title="Seleccionar paciente para el expediente"
+                        data-patient-url="{{ route('pacientes.expediente', ['paciente' => 'PACIENTE_ID']) }}">
+                    <span class="clinic-dashboard__icon" aria-hidden="true"><i class="fa-solid fa-file-medical"></i></span>
+                    <span><strong>Expediente clínico</strong><small>Consulta el historial</small></span>
+                    <i class="bi bi-chevron-right clinic-dashboard__chevron" aria-hidden="true"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="clinic-dashboard__panel clinic-dashboard__pending" aria-labelledby="dashboard-pending-title">
+            <div class="clinic-dashboard__panel-header">
+                <h2 id="dashboard-pending-title"><i class="bi bi-bell" aria-hidden="true"></i> Pendientes clínicos</h2>
+            </div>
+
+            @if ($alertasEvolucionPendiente->isEmpty() && $citasPendientesHoy->isEmpty())
+                <p class="clinic-dashboard__empty">Todo al día por hoy.</p>
+            @else
+                <ul class="clinic-dashboard__pending-list">
+                    @foreach ($alertasEvolucionPendiente as $alerta)
+                        <li>
+                            <a href="{{ route('evolucion.create', $alerta) }}" class="clinic-dashboard__pending-link clinic-dashboard__status--cancelada">
+                                <span class="clinic-dashboard__icon" aria-hidden="true"><i class="bi bi-file-earmark-medical"></i></span>
+                                <span>
+                                    <strong>{{ $alerta->paciente->nombre }}</strong>
+                                    <small>Evolución clínica pendiente</small>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                    @foreach ($citasPendientesHoy as $cita)
+                        <li>
+                            <a href="{{ route('citas.edit', $cita) }}" class="clinic-dashboard__pending-link clinic-dashboard__status--programada">
+                                <span class="clinic-dashboard__icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                                <span>
+                                    <strong>{{ $cita->paciente->nombre }}</strong>
+                                    <small>Por atender · {{ $cita->fecha_hora->format('H:i') }}</small>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+    </div>
+</div>
+
+<div class="modal fade" id="modalBuscarPaciente" tabindex="-1" aria-labelledby="tituloModalBuscarPaciente" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tituloModalBuscarPaciente" class="modal-title fs-5">Seleccionar paciente</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <label for="buscarPaciente" class="form-label">Nombre del paciente</label>
+                <input type="search" id="buscarPaciente" class="form-control mb-3" autocomplete="off">
+                <p id="estadoBuscarPaciente" class="small text-muted mb-2" role="status"></p>
+                <div id="listaPacientes" class="list-group"></div>
             </div>
         </div>
     </div>
+</div>
+@endsection
 
-{{-- ================= ANIMACIONES ================= --}}
-<style>
-@keyframes fade-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes slide-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in {
-    animation: fade-in .5s ease-out both;
-}
-.animate-slide-up {
-    animation: slide-up .6s ease-out both;
-}
-</style>
-
-{{-- ================= JS BUSCAR PACIENTE ================= --}}
+@push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+    (() => {
+        const modal = document.getElementById('modalBuscarPaciente');
+        const input = document.getElementById('buscarPaciente');
+        const status = document.getElementById('estadoBuscarPaciente');
+        const list = document.getElementById('listaPacientes');
+        let patientUrl;
+        let timer;
+        let pending;
 
-    let destinoActual = 'odontograma';
-
-    const modal = document.getElementById('modalBuscarPaciente');
-    const input = document.getElementById('buscarPaciente');
-    const lista = document.getElementById('listaPacientes');
-    const titulo = document.getElementById('tituloModal');
-    const icono = document.getElementById('iconoModal');
-
-    modal.addEventListener('show.bs.modal', function (event) {
-        const boton = event.relatedTarget;
-
-        destinoActual = boton.getAttribute('data-destino');
-        titulo.textContent = boton.getAttribute('data-titulo');
-
-        icono.className = 'fa-solid me-2 ' + boton.getAttribute('data-icono');
-
-        input.value = '';
-        lista.innerHTML = `
-            <div class="text-muted text-center py-3">
-                Escribe para buscar pacientes
-            </div>`;
-    });
-
-    input.addEventListener('keyup', function () {
-
-        let query = this.value;
-
-        if (query.length < 2) {
-            lista.innerHTML = `
-                <div class="text-muted text-center py-3">
-                    Escribe al menos 2 letras
-                </div>`;
-            return;
+        function clearSearch() {
+            clearTimeout(timer);
+            pending?.abort();
+            list.replaceChildren();
         }
 
-        fetch(`/buscar-pacientes?q=${query}`)
-            .then(res => res.json())
-            .then(data => {
+        modal.addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            patientUrl = trigger.dataset.patientUrl;
+            document.getElementById('tituloModalBuscarPaciente').textContent = trigger.dataset.patientTitle;
+            input.value = '';
+            status.textContent = 'Escribe al menos dos letras.';
+            clearSearch();
+        });
 
-                if (data.length === 0) {
-                    lista.innerHTML = `
-                        <div class="text-muted text-center py-3">
-                            Sin resultados
-                        </div>`;
-                    return;
+        modal.addEventListener('shown.bs.modal', () => input.focus());
+        modal.addEventListener('hide.bs.modal', clearSearch);
+
+        input.addEventListener('input', () => {
+            clearSearch();
+            const query = input.value.trim();
+
+            if (query.length < 2) {
+                status.textContent = 'Escribe al menos dos letras.';
+                return;
+            }
+
+            status.textContent = 'Buscando…';
+            timer = setTimeout(async () => {
+                const controller = new AbortController();
+                pending = controller;
+                const url = new URL(@js(url('/buscar-pacientes')));
+                url.searchParams.set('q', query);
+
+                try {
+                    const response = await fetch(url, { signal: controller.signal });
+                    if (!response.ok) throw new Error();
+                    const patients = await response.json();
+                    if (controller.signal.aborted) return;
+
+                    status.textContent = patients.length ? '' : 'Sin pacientes que coincidan.';
+                    for (const patient of patients) {
+                        const link = document.createElement('a');
+                        link.href = patientUrl.replace('PACIENTE_ID', encodeURIComponent(patient.id));
+                        link.className = 'list-group-item list-group-item-action';
+                        link.textContent = patient.nombre;
+                        list.append(link);
+                    }
+                } catch {
+                    if (!controller.signal.aborted) {
+                        status.textContent = 'No se pudo buscar. Intenta escribir de nuevo.';
+                    }
                 }
-
-                lista.innerHTML = '';
-
-                data.forEach(paciente => {
-                    lista.innerHTML += `
-                        <a href="/pacientes/${paciente.id}/${destinoActual}"
-                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                            ${paciente.nombre}
-                            <i class="fa-solid fa-arrow-right text-muted"></i>
-                        </a>`;
-                });
-            });
-    });
-});
+            }, 250);
+        });
+    })();
 </script>
-
-
-{{-- ================= MODAL BUSCAR PACIENTE ================= --}}
-<div class="modal fade" id="modalBuscarPaciente" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-
-            <div class="modal-header">
-                <h5 class="modal-title fw-semibold">
-                    <i id="iconoModal" class="fa-solid fa-user me-2 text-primary"></i>
-                    <span id="tituloModal">Seleccionar paciente</span>
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body">
-
-                <input type="text"
-                       id="buscarPaciente"
-                       class="form-control mb-3"
-                       placeholder="Buscar paciente por nombre...">
-
-                <div id="listaPacientes"
-                     class="list-group small"
-                     style="max-height: 300px; overflow-y: auto;">
-                    <div class="text-muted text-center py-3">
-                        Escribe para buscar pacientes
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
-    </div>
-</div>
-
-
-@endsection
+@endpush

@@ -1,4 +1,18 @@
 document.addEventListener('DOMContentLoaded', function () {
+    const grafico = document.querySelector('.odontograma-scroll .odontograma-svg');
+    if (grafico) {
+        const pantallaEstrecha = window.matchMedia('(max-width: 767.98px)');
+        const encuadreOriginal = grafico.getAttribute('viewBox');
+        const { x, y, width, height } = grafico.getBBox();
+        const margen = 12;
+        const encuadreCompacto = [x - margen, y - margen, width + margen * 2, height + margen * 2].join(' ');
+        const ajustarEncuadre = () => {
+            grafico.setAttribute('viewBox', pantallaEstrecha.matches ? encuadreCompacto : encuadreOriginal);
+        };
+        ajustarEncuadre();
+        pantallaEstrecha.addEventListener('change', ajustarEncuadre);
+    }
+
     // --- MODAL DIENTE ---
     const modalEl = document.getElementById('modalDiente');
     if (modalEl) {
@@ -20,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const dientes = document.querySelectorAll('.odontograma-svg .diente');
         if (dientes.length) {
             dientes.forEach(diente => {
-                diente.addEventListener('click', function () {
+                const abrirDiente = function () {
                     const dienteId = this.dataset.diente;
 
                     if(dienteSeleccionadoSpan) dienteSeleccionadoSpan.textContent = dienteId;
@@ -37,8 +51,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
 
                     if(observacionesTextarea) observacionesTextarea.value = '';
-                    modal.show();
+                    modal.show(this);
+                };
+                diente.addEventListener('click', abrirDiente);
+                diente.addEventListener('keydown', event => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+
+                    event.preventDefault();
+                    abrirDiente.call(diente);
                 });
+
+            });
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                const diente = document.getElementById('diente-' + inputDiente?.value);
+                diente?.focus({ preventScroll: true });
             });
         }
 

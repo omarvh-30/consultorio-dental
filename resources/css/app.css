@@ -1,3 +1,6 @@
+@import './dashboard.css';
+@import './records.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -21,25 +24,6 @@
     --accent-warning: #ffc107;
     --accent-orange: #fd7e14;
     --accent-danger: #dc3545;
-}
-
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-main: #0f1115;
-        --bg-card: #171a1f;
-        --bg-soft: #1f2329;
-
-        --text-main: #e6e8eb;
-        --text-muted: #9aa0a6;
-
-        --border-soft: #2b3036;
-
-        --accent-primary: #4c8dff;
-        --accent-success: #3ddc97;
-        --accent-warning: #ffd166;
-        --accent-orange: #ff9f43;
-        --accent-danger: #ff6b6b;
-    }
 }
 
 .diente {
@@ -69,36 +53,6 @@
 .legend-box.endodoncia { background: #f0ad4e; }
 .legend-box.extraccion { background: #fd7e14; }
 .legend-box.extraido { background: #adb5bd; opacity: .4; }
-
-/* Card adaptable light / dark */
-.card-surface {
-    background-color: #ffffff;
-}
-
-@media (prefers-color-scheme: dark) {
-    .card-surface {
-        background-color: #101b2f; /* o #1e1e1e si quieres menos contraste */
-    }
-}
-
-/* Hover fila agenda */
-.agenda-row:hover {
-    background-color: #f9fafb; /* light */
-}
-
-.agenda-row:hover .agenda-text {
-    color: #111827; /* negro */
-}
-
-@media (prefers-color-scheme: dark) {
-    .agenda-row:hover {
-        background-color: #1f2933; /* gris oscuro elegante */
-    }
-
-    .agenda-row:hover .agenda-text {
-        color: #ffffff; /* blanco sólido */
-    }
-}
 
 
 
@@ -150,165 +104,6 @@
 svg {
     background: var(--bg-soft);
     border-radius: 8px;
-}
-
-
-
-
-/* =========================
-   AUTO DARK / LIGHT MODE
-   ========================= */
-
-@media (prefers-color-scheme: dark) {
-
-    body {
-        background-color: #121212;
-        color: #e0e0e0;
-    }
-
-    /* TITULOS */
-    h1, h2, h3, h4, h5, h6 {
-        color: #f5f5f5;
-    }
-
-    /* CARDS */
-    .card {
-        background-color: #1e1e1e;
-        border-color: #2a2a2a;
-        color: #e0e0e0;
-    }
-
-    .card-header {
-        background-color: #252525;
-        border-bottom: 1px solid #333;
-    }
-
-    /* TABLAS */
-.table {
-    color: var(--text-main);
-}
-
-.table thead {
-    background-color: var(--bg-soft);
-    color: var(--text-muted);
-}
-
-
-
-    .table-striped tbody tr:nth-of-type(odd) {
-        background-color: rgba(255,255,255,0.03);
-    }
-
-    .table-warning {
-        background-color: rgba(255,193,7,0.2) !important;
-        color: #fff;
-    }
-
-    /* MODALES */
-    .modal-content {
-        background-color: #1e1e1e;
-        color: #e0e0e0;
-    }
-
-    .modal-header,
-    .modal-footer {
-        border-color: #333;
-    }
-
-    /* INPUTS */
-    .form-control,
-    .form-select {
-        background-color: #2a2a2a;
-        color: #e0e0e0;
-        border-color: #444;
-    }
-
-    .form-control::placeholder {
-        color: #aaa;
-    }
-
-    /* BOTONES */
-    .btn-primary {
-        background-color: #0d6efd;
-        border-color: #0d6efd;
-    }
-
-    /* BADGES */
-    .badge {
-        font-weight: 500;
-    }
-
-    /* SVG ODONTOGRAMA */
-    .diente path {
-        fill: #2a2a2a;
-        stroke: #e0e0e0;
-    }
-
-    .diente.sano path { fill: #fff; }
-    .diente.caries path { fill: #dc3545; }
-    .diente.obturado path { fill: #0d6efd; }
-    .diente.endodoncia path { fill: #ffc107; }
-    .diente.extraccion path { fill: #fd7e14; }
-    .diente.extraido path { fill: #adb5bd; }
-
-}
-
-/* =========================
-   NAVBAR DARK MODE FIX
-   ========================= */
-
-@media (prefers-color-scheme: dark) {
-
-    .navbar {
-        background-color: #1e1e1e !important;
-        border-bottom: 1px solid #2a2a2a;
-    }
-
-    .navbar-brand {
-        color: #ffffff !important;
-    }
-
-    .navbar-nav .nav-link {
-        color: #d0d0d0 !important;
-    }
-
-    .navbar-nav .nav-link:hover,
-    .navbar-nav .nav-link:focus {
-        color: #ffffff !important;
-    }
-
-    .navbar-nav .nav-link.active {
-        color: #0d6efd !important;
-    }
-
-    /* Dropdown */
-    .dropdown-menu {
-        background-color: #1e1e1e;
-        border-color: #333;
-    }
-
-    .dropdown-item {
-        color: #e0e0e0;
-    }
-
-    .dropdown-item:hover,
-    .dropdown-item:focus {
-        background-color: #2a2a2a;
-        color: #ffffff;
-    }
-
-    .dropdown-divider {
-        border-color: #333;
-    }
-
-    /* Botón hamburguesa */
-    .navbar-toggler {
-        border-color: #444;
-    }
-
-    .navbar-toggler-icon {
-        filter: invert(1);
-    }
 }
 
 /* Resaltado temporal del diente */
@@ -651,318 +446,777 @@ body {
     color: #fff !important;
 }
 
-
-/* =========================
-   DARK MODE – TABLA PACIENTES
-   ========================= */
-@media (prefers-color-scheme: dark) {
-
-    /* Card */
-    .card {
-        background-color: #0f172a; /* slate-900 */
-        color: #e5e7eb;
-    }
-
-    /* Table base */
-    .table {
-        color: #e5e7eb;
-        --bs-table-bg: transparent;
-        --bs-table-striped-bg: rgba(255,255,255,0.03);
-        --bs-table-hover-bg: rgba(255,255,255,0.05);
-        --bs-table-border-color: #1e293b;
-    }
-
-    .table td,
-    .table th {
-        border-color: #1e293b;
-    }
-
-    /* Header (table-info override) */
-    .table-info {
-        --bs-table-bg: #1e3a8a;   /* azul oscuro */
-        --bs-table-color: #ffffff;
-        --bs-table-border-color: #1e293b;
-    }
-/* =========================
-   TEXTO TABLA – LIGHT / DARK
-   ========================= */
-
-/* Default (light mode) */
-.table td,
-.table th {
-    color: #162034; /* negro elegante */
+.app-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.75rem;
+    padding: .375rem .75rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: .625rem;
+    color: var(--text-main);
+    font-weight: 600;
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
+.app-menu-toggle .bi {
+    font-size: 1.25rem;
+    line-height: 1;
+}
 
-    .table td,
-    .table th {
-        color: #e5e7eb; /* gris claro / casi blanco */
+.app-menu-toggle:hover {
+    border-color: var(--accent-primary);
+}
+
+.app-mobile-menu {
+    --bs-offcanvas-width: min(22rem, calc(100vw - 1.25rem));
+    --bs-offcanvas-padding-x: 1.125rem;
+    --bs-offcanvas-padding-y: 1rem;
+    --bs-offcanvas-bg: var(--bg-card);
+    --bs-offcanvas-color: var(--text-main);
+    --bs-offcanvas-border-color: var(--border-soft);
+}
+
+.app-mobile-menu .offcanvas-header {
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.app-mobile-menu .offcanvas-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.app-mobile-menu .offcanvas-header .btn-close {
+    margin: 0;
+    padding: .875rem;
+}
+
+.app-mobile-menu .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.app-mobile-menu__links {
+    display: grid;
+    gap: .375rem;
+}
+
+.app-mobile-menu__link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: .375rem .625rem;
+    border: 1px solid transparent;
+    border-radius: .625rem;
+    color: var(--text-main);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-mobile-menu__link:hover {
+    background: var(--bg-soft);
+    color: var(--text-main);
+}
+
+.app-mobile-menu__icon {
+    display: grid;
+    flex: 0 0 2rem;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    background: var(--bg-soft);
+    border-radius: .45rem;
+    color: var(--text-muted);
+}
+
+.app-mobile-menu__link[aria-current] {
+    background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card));
+    border-color: color-mix(in srgb, var(--accent-primary) 28%, var(--bg-card));
+    font-weight: 600;
+}
+
+.app-mobile-menu__link[aria-current] .app-mobile-menu__icon {
+    background: transparent;
+    color: var(--accent-primary);
+}
+
+.app-mobile-menu__link[aria-current]::after {
+    content: '';
+    flex: 0 0 .4rem;
+    height: .4rem;
+    margin-inline-start: auto;
+    background: var(--accent-primary);
+    border-radius: 50%;
+}
+
+.app-mobile-menu__account {
+    margin-block-start: auto;
+    padding-block-start: 1rem;
+    border-top: 1px solid var(--border-soft);
+}
+
+.app-mobile-menu__user {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .625rem .875rem;
+    overflow-wrap: anywhere;
+}
+
+.app-mobile-menu__name {
+    margin: 0;
+    font-weight: 600;
+}
+
+.app-mobile-menu__email {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .8125rem;
+}
+
+.app-mobile-menu__logout,
+.app-mobile-menu__logout:hover,
+.app-mobile-menu__logout .app-mobile-menu__icon {
+    color: var(--bs-danger-text-emphasis, var(--accent-danger));
+}
+
+:is(.app-menu-toggle, .app-mobile-menu__link, .app-mobile-menu .btn-close):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.app-content,
+.auth-layout {
+    overflow-wrap: anywhere;
+}
+
+.app-navigation__user {
+    max-width: min(19vw, 16rem);
+}
+
+.page-heading > * {
+    min-width: 0;
+}
+
+.list-search {
+    display: grid;
+    gap: .75rem;
+}
+
+.list-search__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .5rem;
+}
+
+.list-search__controls,
+.list-search__fields,
+.list-search__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.list-search__controls {
+    justify-content: space-between;
+}
+
+.list-search .list-search__extra {
+    visibility: visible;
+}
+
+.list-search__fields {
+    align-items: flex-end;
+}
+
+.list-search__field {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+
+.list-search__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    max-width: 100%;
+    text-align: start;
+}
+
+.list-search__chip span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.list-search__status:empty {
+    display: none;
+}
+
+input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly]) {
+    cursor: pointer;
+}
+
+@supports selector(input::-webkit-calendar-picker-indicator) {
+    input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly]) {
+        position: relative;
+        padding-inline-end: 2.25rem;
     }
 
-    /* Texto secundario (muted) */
-    .table .text-muted {
-        color: #9ca3af !important;
-    }
-
-    /* Links dentro de tabla */
-    .table a {
-        color: #e5e7eb;
-    }
-
-    .table a:hover {
-        color: #ffffff;
+    input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly])::-webkit-calendar-picker-indicator {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        background-position: right .75rem center;
+        background-repeat: no-repeat;
+        background-size: 1em;
+        cursor: pointer;
     }
 }
 
-/* =========================
-   DARK MODE – DATOS DE LA CITA
-   ========================= */
-@media (prefers-color-scheme: dark) {
-
-    /* Card base */
-    .card {
-        background-color: #0f172a; /* slate-900 */
-        color: #e5e7eb;
+@media (max-width: 991.98px) {
+    .list-search__extra {
+        flex-basis: 100%;
     }
 
-    /* Header */
+    .list-search :is(.btn, .form-control, .form-select) {
+        min-height: 2.75rem;
+    }
+
+    .list-search fieldset .btn {
+        padding-inline: .625rem;
+        font-size: .875rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .list-search__bar .form-control {
+        padding-inline: .5rem;
+    }
+
+    .list-search__bar .form-control::placeholder {
+        font-size: .8125rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .list-search--simple {
+        grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+        align-items: end;
+    }
+
+    .list-search--simple .list-search__extra {
+        flex: 1;
+    }
+
+    .list-search:not(.list-search--simple) .list-search__fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(12rem, 1fr));
+    }
+}
+
+.clinical-scroll:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+.odontograma-scroll {
+    overflow-x: auto;
+}
+
+.odontograma-scroll svg {
+    display: block;
+    margin-inline: auto;
+}
+
+.odontograma-scroll-hint {
+    display: none;
+}
+
+.odontograma-svg .diente:focus-visible path {
+    stroke: var(--accent-primary);
+    stroke-width: 3;
+}
+
+.signature-pad {
+    display: block;
+    width: 100%;
+    height: var(--signature-height, 15.625rem);
+    touch-action: none;
+}
+
+.signature-pad--compact {
+    --signature-height: 11.25rem;
+}
+
+.modal-dialog-scrollable .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+@media (max-width: 991.98px) {
+    .page-heading {
+        gap: .75rem;
+    }
+
+    .app-content :is(.form-control, .form-select) {
+        min-width: 0;
+    }
+
+    .app-content :is(.btn-icon, .page-heading .btn, .modal-footer .btn) {
+        min-height: 2.75rem;
+    }
+
+    .clinical-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .375rem;
+        margin-bottom: .5rem;
+    }
+
+    .clinical-tabs .nav-link {
+        width: 100%;
+        height: 100%;
+        min-height: 2.75rem;
+        margin: 0;
+        padding: .375rem .5rem;
+        border: 1px solid var(--border-soft);
+        border-radius: .5rem;
+        text-align: start;
+        font-size: .875rem;
+        line-height: 1.25;
+    }
+
+    .clinical-tabs .nav-link.active {
+        border-color: var(--accent-primary);
+    }
+
+    .treatment-card-layout {
+        gap: .75rem;
+    }
+
+    .treatment-card-layout > :first-child {
+        min-width: 0;
+    }
+
+    .clinical-scroll > table {
+        min-width: 32rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .clinical-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .odontograma-scroll svg {
+        min-width: 27rem;
+    }
+
+    .treatment-card-layout {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    .treatment-card-layout .treatment-actions {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        text-align: start !important;
+    }
+
+    .treatment-actions .btn {
+        min-height: 2.75rem;
+    }
+
+    .ortho-summary {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .ortho-summary .ortho-main {
+        flex: 1 1 10rem;
+        min-width: 0;
+    }
+
+    .ortho-content {
+        min-width: 0;
+    }
+
+    .ortho-content.d-flex {
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .signature-pad {
+        height: clamp(8rem, 34dvh, var(--signature-height, 15.625rem));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .app-content .modal {
+        --bs-modal-padding: .875rem;
+    }
+
+    .app-content .modal-footer .btn {
+        max-width: 100%;
+    }
+
+    .modal-fullscreen-sm-down .modal-content > form {
+        flex: 1 1 auto;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .odontograma-scroll-hint {
+        display: block;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --bg-main: #0b1120;
+        --bg-card: #151f31;
+        --bg-soft: #202e44;
+        --bg-field: #0e1728;
+        --text-main: #f1f5f9;
+        --text-muted: #aab9ce;
+        --border-soft: #394a63;
+        --border-control: #677b95;
+        --accent-primary: #8eb7ff;
+        --accent-success: #73e3ad;
+        --accent-warning: #ffda79;
+        --accent-orange: #ffb577;
+        --accent-danger: #ff9ca5;
+        --accent-info: #82deef;
+
+        --bs-body-color: var(--text-main);
+        --bs-body-color-rgb: 241, 245, 249;
+        --bs-body-bg: var(--bg-main);
+        --bs-body-bg-rgb: 11, 17, 32;
+        --bs-secondary-color: var(--text-muted);
+        --bs-secondary-bg: var(--bg-card);
+        --bs-tertiary-bg: var(--bg-soft);
+        --bs-border-color: var(--border-soft);
+        --bs-border-color-translucent: var(--border-soft);
+        --bs-link-color-rgb: 142, 183, 255;
+        --bs-link-hover-color-rgb: 183, 211, 255;
+    }
+
+    /* Superficies y texto de Bootstrap y Tailwind */
+    body,
+    .dark\:bg-gray-900,
+    .auth-layout.bg-slate-50,
+    .auth-layout .bg-gray-50 {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+    }
+
+    .bg-white:not(canvas, img),
+    .tab-content,
+    .ortho-start {
+        background: var(--bg-card) !important;
+    }
+
+    .bg-light {
+        background-color: rgba(32, 46, 68, var(--bs-bg-opacity, 1)) !important;
+    }
+
     .card-header {
-        background-color: #1e3a8a !important; /* azul oscuro */
-        color: #ffffff;
-        border-bottom: 1px solid #1e293b;
+        --bs-card-cap-bg: var(--bg-soft);
     }
 
-    /* List group */
-    .list-group {
-        --bs-list-group-bg: transparent;
-        --bs-list-group-color: #e5e7eb;
-        --bs-list-group-border-color: #1e293b;
+    :is(.text-muted, .text-secondary, .text-gray-400, .text-gray-500, .text-gray-600,
+        .text-gray-700, .ortho-label, .ortho-meta, .ortho-hint, .plan-meta,
+        .plan-kpi .label, .payment-kpi .label, .form-text) {
+        color: var(--text-muted) !important;
     }
 
-    .list-group-item {
+    :is(.text-black, .text-dark, .text-gray-800, .text-gray-900, .text-slate-800):not(.badge) {
+        color: var(--text-main) !important;
+    }
+
+    :is(.text-primary, .text-blue-600, .text-blue-700, .text-indigo-600) {
+        color: var(--accent-primary) !important;
+    }
+
+    :is(.text-success, .text-green-500, .text-green-600) {
+        color: var(--accent-success) !important;
+    }
+
+    :is(.text-warning, .text-yellow-600) {
+        color: var(--accent-warning) !important;
+    }
+
+    :is(.text-danger, .text-red-600) {
+        color: var(--accent-danger) !important;
+    }
+
+    .text-info {
+        color: var(--accent-info) !important;
+    }
+
+    .plan-kpi {
+        background-color: var(--bg-soft);
+    }
+
+    :is(.badge.bg-warning, .badge.bg-info):not([class*="bg-opacity-"], .text-warning, .text-info),
+    .badge.bg-orange {
+        color: var(--bg-main) !important;
+    }
+
+    .badge.bg-light {
+        color: var(--text-main) !important;
+    }
+
+    .progress {
+        --bs-progress-bg: var(--border-soft);
+    }
+
+    /* Navegación, accesos rápidos y pestañas */
+    .app-navigation :is(.border-gray-200, .border-t),
+    .app-navigation.border-gray-200 {
+        border-color: var(--border-soft);
+    }
+
+    .app-navigation .bg-blue-50 {
+        background-color: var(--bg-soft);
+    }
+
+    .app-navigation :is(a, button):hover,
+    .timeline-card:hover {
+        background-color: var(--bg-soft) !important;
+    }
+
+    .app-navigation :is(a, button):hover {
+        color: var(--text-main) !important;
+    }
+
+    .app-navigation img[alt="Logo"],
+    .auth-layout img[alt="Logo"] {
+        filter: invert(1);
+    }
+
+    svg:not(.odontograma-svg) {
         background-color: transparent;
-        color: #e5e7eb;
-        border-color: #1e293b;
     }
 
-    /* Texto fuerte */
-    .list-group-item strong {
-        color: #ffffff;
-    }
-
-    /* Badges */
-    .badge {
-        color: #ffffff;
-    }
-
-    .badge.bg-warning {
-        background-color: #facc15;
-        color: #111827;
-    }
-}
-
-/* =========================================================
-   🌙 DARK MODE GLOBAL – BOOTSTRAP PREMIUM
-   Aplica a TODAS las vistas (cards, tabs, tablas, forms)
-========================================================= */
-@media (prefers-color-scheme: dark) {
-
-    /* =====================
-       BASE
-    ===================== */
-    body {
-        background-color: #020617; /* slate-950 */
-        color: #e5e7eb;
-    }
-
-    .container {
-        color: #e5e7eb;
-    }
-
-    /* =====================
-       CARDS
-    ===================== */
-    .card {
-        background-color: #0f172a; /* slate-900 */
-        color: #e5e7eb;
-        border: 1px solid #1e293b;
-    }
-
-    .card-body {
-        background-color: transparent;
-    }
-
-    .card-header {
-        background-color: #020617 !important;
-        color: #ffffff;
-        border-bottom: 1px solid #1e293b;
-    }
-
-    /* headers con bg-* */
-    .card-header.bg-info,
-    .card-header.bg-warning,
-    .card-header.bg-success,
-    .card-header.bg-secondary {
-        background-color: rgba(255,255,255,0.05) !important;
-        color: #ffffff;
-    }
-
-    /* =====================
-       TABS
-    ===================== */
     .nav-tabs {
-        border-bottom: 1px solid #1e293b;
+        --bs-nav-tabs-border-color: var(--border-soft);
+        --bs-nav-tabs-link-active-bg: var(--bg-soft);
+        --bs-nav-tabs-link-active-color: var(--text-main);
+        --bs-nav-tabs-link-active-border-color: var(--border-soft) var(--border-soft) var(--bg-soft);
     }
 
     .nav-tabs .nav-link {
-        background: transparent;
-        color: #94a3b8;
-        border: none;
+        color: var(--text-muted);
     }
 
-    .nav-tabs .nav-link.active {
-        background-color: #0f172a;
-        color: #ffffff;
-        border-bottom: 2px solid #3b82f6;
+    .nav-tabs .nav-link:is(:hover, :focus-visible, .active) {
+        background-color: var(--bg-soft);
+        color: var(--text-main);
     }
 
-    .tab-content {
-        background-color: #0f172a;
-        border-radius: 0 0 12px 12px;
+    .tabs-premium .nav-link.active {
+        border-bottom-color: var(--accent-primary);
     }
 
-    /* =====================
-       TABLES
-    ===================== */
+    /* Tablas, listas y menús */
     .table {
         --bs-table-bg: transparent;
-        --bs-table-color: #e5e7eb;
-        --bs-table-border-color: #1e293b;
+        --bs-table-color: var(--text-main);
+        --bs-table-border-color: var(--border-soft);
+        --bs-table-striped-color: var(--text-main);
+        --bs-table-striped-bg: rgba(255, 255, 255, .035);
+        --bs-table-hover-color: var(--text-main);
+        --bs-table-hover-bg: rgba(142, 183, 255, .09);
+        --bs-table-active-color: var(--text-main);
+        --bs-table-active-bg: var(--bg-soft);
     }
 
     .table thead {
-        background-color: #020617 !important;
-        color: #cbd5f5;
+        --bs-table-bg: var(--bg-soft);
     }
 
-    .table tbody tr:hover {
-        background-color: rgba(255,255,255,0.04);
+    .table thead th {
+        color: var(--text-main);
     }
 
-    .table td,
-    .table th {
-        border-color: #1e293b;
+    .table-info {
+        --bs-table-bg: #203b59;
+        --bs-table-color: var(--text-main);
     }
 
-    /* =====================
-       LIST GROUP
-    ===================== */
-    .list-group-item {
-        background-color: transparent;
-        color: #e5e7eb;
-        border-color: #1e293b;
+    :is(.table-warning, .fila-historia.table-active) {
+        --bs-table-bg: #41351f;
+        --bs-table-active-bg: #41351f;
+        --bs-table-color: var(--text-main);
     }
 
-    /* =====================
-       FORMS
-    ===================== */
-    .form-control,
-    .form-select {
-        background-color: #020617;
-        color: #ffffff;
-        border-color: #1e293b;
+    .list-group {
+        --bs-list-group-color: var(--text-main);
+        --bs-list-group-bg: var(--bg-card);
+        --bs-list-group-border-color: var(--border-soft);
+        --bs-list-group-action-color: var(--text-main);
+        --bs-list-group-action-hover-color: var(--text-main);
+        --bs-list-group-action-hover-bg: var(--bg-soft);
+    }
+
+    .dropdown-menu {
+        --bs-dropdown-color: var(--text-main);
+        --bs-dropdown-bg: var(--bg-card);
+        --bs-dropdown-border-color: var(--border-soft);
+        --bs-dropdown-link-color: var(--text-main);
+        --bs-dropdown-link-hover-color: var(--text-main);
+        --bs-dropdown-link-hover-bg: var(--bg-soft);
+    }
+
+    /* Controles y cuadros de diálogo */
+    .modal-content {
+        --bs-modal-color: var(--text-main);
+        --bs-modal-bg: var(--bg-card);
+        --bs-modal-border-color: var(--border-soft);
+        --bs-modal-header-border-color: var(--border-soft);
+        --bs-modal-footer-border-color: var(--border-soft);
+    }
+
+    :is(.form-control, .form-select, .input-group-text, .form-check-input),
+    .auth-layout input:not([type="hidden"]) {
+        background-color: var(--bg-field);
+        border-color: var(--border-control);
+        color: var(--text-main);
     }
 
     .form-control::placeholder {
-        color: #64748b;
+        color: var(--text-muted);
     }
 
-    .form-control:focus,
-    .form-select:focus {
-        background-color: #020617;
-        color: #ffffff;
-        border-color: #3b82f6;
-        box-shadow: none;
+    :is(.form-control, .form-select):disabled {
+        background-color: var(--bg-soft);
+        color: var(--text-muted);
     }
 
-    /* =====================
-       TEXT COLORS
-    ===================== */
-    .text-muted {
-        color: #94a3b8 !important;
+    :is(.form-control, .form-select):focus,
+    .auth-layout input:not([type="hidden"]):focus {
+        background-color: var(--bg-field);
+        border-color: var(--accent-primary);
+        color: var(--text-main);
+        box-shadow: 0 0 0 .2rem rgba(142, 183, 255, .24);
     }
 
-    .fw-semibold,
-    .fw-bold,
-    strong {
-        color: #ffffff;
+    .form-check-input:checked,
+    .auth-layout input[type="checkbox"]:checked {
+        background-color: #2857aa;
+        border-color: var(--accent-primary);
     }
 
-    /* =====================
-       DROPDOWNS
-    ===================== */
-    .dropdown-menu {
-        background-color: #0f172a;
-        border-color: #1e293b;
+    .btn-outline-primary { --outline-accent: var(--accent-primary); }
+    .btn-outline-success { --outline-accent: var(--accent-success); }
+    .btn-outline-danger { --outline-accent: var(--accent-danger); }
+    .btn-outline-warning { --outline-accent: var(--accent-warning); }
+    .btn-outline-info { --outline-accent: var(--accent-info); }
+    .btn-outline-secondary { --outline-accent: var(--text-muted); }
+
+    .btn[class*="btn-outline-"] {
+        --bs-btn-color: var(--outline-accent, var(--text-main));
+        --bs-btn-border-color: var(--bs-btn-color);
+        --bs-btn-hover-color: var(--bg-main);
+        --bs-btn-hover-bg: var(--bs-btn-color);
+        --bs-btn-hover-border-color: var(--bs-btn-color);
+        --bs-btn-active-color: var(--bg-main);
+        --bs-btn-active-bg: var(--bs-btn-color);
+        --bs-btn-active-border-color: var(--bs-btn-color);
+        --bs-btn-disabled-color: var(--text-muted);
+        --bs-btn-disabled-bg: var(--bg-field);
+        --bs-btn-disabled-border-color: var(--border-control);
+        --bs-btn-disabled-opacity: .85;
     }
 
-    .dropdown-item {
-        color: #e5e7eb;
+    :is(.btn, .btn-close, .nav-link, .app-navigation a, .app-navigation button):focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
     }
 
-    .dropdown-item:hover {
-        background-color: rgba(255,255,255,0.05);
-        color: #ffffff;
+    .btn-close {
+        --bs-btn-close-opacity: .85;
     }
 
-    /* =====================
-       MODALS
-    ===================== */
-    .modal-content {
-        background-color: #0f172a;
-        color: #e5e7eb;
-        border-color: #1e293b;
+    [data-bs-theme="dark"] .select2-container--default :is(.select2-selection--single, .select2-dropdown, .select2-search__field) {
+        background-color: var(--bg-field);
+        border-color: var(--border-control);
+        color: var(--text-main);
     }
 
-    .modal-header {
-        border-bottom: 1px solid #1e293b;
+    [data-bs-theme="dark"] .select2-container--default .select2-selection--single {
+        height: 38px;
+        padding: 5px 10px;
+        border-radius: .375rem;
     }
 
-    .modal-footer {
-        border-top: 1px solid #1e293b;
+    [data-bs-theme="dark"] .select2-container--default .select2-selection__rendered {
+        color: var(--text-main);
+        line-height: 26px !important;
     }
 
-    /* =====================
-       BADGES (mejor contraste)
-    ===================== */
-    .badge.bg-light {
-        background-color: #1e293b !important;
-        color: #e5e7eb !important;
+    [data-bs-theme="dark"] .select2-container--default .select2-selection__arrow {
+        height: 36px;
     }
-}
 
+    [data-bs-theme="dark"] .select2-container--default .select2-selection__placeholder {
+        color: var(--text-muted);
+    }
 
-.select2-container .select2-selection--single {
-    height: 38px;
-    padding: 5px 10px;
-    border: 1px solid #ced4da;
-    border-radius: .375rem;
-}
+    [data-bs-theme="dark"] .select2-container--default .select2-results__option--selected {
+        background-color: var(--bg-soft);
+    }
 
-.select2-selection__rendered {
-    line-height: 26px !important;
-}
+    [data-bs-theme="dark"] .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: #31548e;
+        color: var(--text-main);
+    }
 
-.select2-selection__arrow {
-    height: 36px;
-}
+    /* Odontograma y superficies donde se dibuja o consulta una firma */
+    .odontograma-svg {
+        background-color: var(--bg-field);
+    }
 
-.bg-orange {
-    background-color: var(--accent-orange) !important;
-    color: #fff !important;
-}
+    .odontograma-svg .diente path {
+        fill: #dce6f2;
+        stroke: #33445c;
+    }
 
+    .odontograma-svg.ortodoncia .diente path { stroke: #315d99; }
+    .odontograma-svg .diente.caries path { fill: #ff808e; }
+    .odontograma-svg .diente.obturado path { fill: #82adf9; }
+    .odontograma-svg .diente.endodoncia path { fill: #ffda79; }
+    .odontograma-svg .diente.extraccion path { fill: #ffb577; }
+    .odontograma-svg .diente.extraido { opacity: .7; }
+    .odontograma-svg .diente.extraido path { fill: #aab9ce; }
+    .odontograma-svg .diente.ausente path { fill: none; stroke: #94a7c2; opacity: .8; }
+    .odontograma-svg .diente:hover path { stroke-width: 2; }
 
+    .ortho-step:not(:last-child)::before {
+        background-color: var(--border-control);
+    }
+
+    canvas,
+    img[src^="data:image/png;base64,"] {
+        background-color: #fff !important;
+    }
+
+    /* Acceso a la aplicación */
+    .auth-layout .bg-gradient-to-br {
+        background-image: linear-gradient(135deg, #153458, var(--bg-main), #1c385c);
+        color: var(--text-main);
+    }
+
+    .auth-layout .bg-gradient-to-r {
+        background-image: linear-gradient(90deg, #244a91, #2854a1);
+        color: var(--text-main);
+    }
 }

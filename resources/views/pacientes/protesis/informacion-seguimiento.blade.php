@@ -1,5 +1,5 @@
 <div class="modal fade" id="modalInformacionProtesis" tabindex="-1" aria-labelledby="tituloInformacionProtesis">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content">
             <div class="modal-header bg-light">
                 <h5 id="tituloInformacionProtesis" class="modal-title text-dark">Información de la sesión</h5>
@@ -35,8 +35,8 @@
                     <input type="hidden" name="firma">
                     <p>Confirmo que realicé el pago indicado para esta sesión de prótesis.</p>
                     <label for="canvasFirmaProtesis" class="form-label fw-semibold">Firma del paciente</label>
-                    <canvas id="canvasFirmaProtesis" class="d-block w-100 border rounded bg-white"
-                            style="height: 180px; touch-action: none;" aria-label="Área para dibujar la firma"></canvas>
+                    <canvas id="canvasFirmaProtesis" class="signature-pad signature-pad--compact border rounded bg-white"
+                            aria-label="Área para dibujar la firma"></canvas>
                     <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
                         <button type="button" class="btn btn-secondary" data-limpiar-firma>Limpiar firma</button>
                         <button type="submit" class="btn btn-success">Guardar firma</button>
@@ -100,14 +100,9 @@
                         return;
                     }
 
-                    const escala = Math.max(window.devicePixelRatio || 1, 1);
-                    canvas.width = canvas.offsetWidth * escala;
-                    canvas.height = canvas.offsetHeight * escala;
-                    canvas.getContext('2d').scale(escala, escala);
-                    firma = new SignaturePad(canvas);
+                    firma = window.createSignaturePad(canvas);
                 },
                 liberar() {
-                    firma?.off();
                     firma = null;
                     formulario.elements.firma.value = '';
                     botonGuardar.disabled = false;

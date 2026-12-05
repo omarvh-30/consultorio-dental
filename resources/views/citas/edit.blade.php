@@ -4,7 +4,7 @@
 <div class="container py-4">
 
     {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
             <h3 class="header-title mb-0">
                 <i class="bi bi-calendar-check me-2 text-primary"></i>
@@ -34,7 +34,7 @@
                 @include('citas.form')
 
                 {{-- Botones finales --}}
-                <div class="mt-4 d-flex gap-2">
+                <div class="mt-4 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary shadow-sm">
                         <i class="bi bi-save me-1"></i> Actualizar
                     </button>

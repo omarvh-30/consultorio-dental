@@ -531,7 +531,8 @@ $superiorReal = [
 
 @foreach($superiorReal as $diente => $info)
 @php $estado = $odontograma[$diente]->estado ?? 'sano'; @endphp
-<g id="diente-{{ $diente }}" class="diente {{ $estado }}" data-diente="{{ $diente }}">
+<g id="diente-{{ $diente }}" class="diente {{ $estado }}" data-diente="{{ $diente }}"
+   role="button" tabindex="0" aria-label="Diente {{ $diente }}">
   @foreach($info['paths'] as $path)
     <path d="{{ $path }}" />
   @endforeach

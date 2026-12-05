@@ -4,7 +4,7 @@
 <div class="container py-4">
 
     {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
             <h3 class="header-title mb-0">
                 <i class="fa-solid fa-notes-medical me-2 text-primary"></i>

@@ -1,166 +1,131 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container py-4">
+@php
+    $antecedentes = [
+        'Alergias' => $paciente->alergias,
+        'Tratamiento médico o medicamentos' => $paciente->tratamiento_medico,
+        'Antecedentes heredofamiliares' => $paciente->antecedentes_heredofamiliares,
+        'Antecedentes patológicos' => $paciente->antecedentes_patologicos,
+        'Antecedentes no patológicos' => $paciente->antecedentes_no_patologicos,
+        'Enfermedades relevantes' => $paciente->enfermedades,
+        'Traumatismos' => $paciente->traumatismos,
+        'Transfusiones o cirugías' => $paciente->transfusiones_cirugias,
+    ];
+    $sexo = match ($paciente->sexo) {
+        'M' => 'Masculino',
+        'F' => 'Femenino',
+        default => $paciente->sexo ?: '—',
+    };
+@endphp
 
-    {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3 class="header-title mb-0">
-                <i class="fa-solid fa-tooth me-2 text-primary"></i>
-                Detalle del Paciente
-            </h3>
-            <div class="subtitle">Información clínica completa</div>
-        </div>
+<div class="container record-detail py-4">
+    <a href="{{ route('pacientes.index') }}" class="record-back">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a Pacientes
+    </a>
 
-        <a href="{{ route('pacientes.index') }}" class="btn btn-secondary shadow-sm">
-            <i class="bi bi-arrow-left"></i> Volver
-        </a>
-    </div>
-
-    {{-- ===== DATOS GENERALES ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-person-badge me-1"></i> Datos generales
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-
-                <div class="col-md-6">
-                    <strong>Nombre:</strong><br>
-                    {{ $paciente->nombre }}
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Sexo:</strong><br>
-                    {{ $paciente->sexo ?? '—' }}
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Fecha de nacimiento:</strong><br>
-                    {{ $paciente->fecha_nacimiento
-                        ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->format('d/m/Y')
-                        : '—' }}
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Tipo de sangre:</strong><br>
-                    {{ $paciente->tipo_sangre ?? '—' }}
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Teléfono:</strong><br>
-                    {{ $paciente->telefono ?? '—' }}
-                </div>
-
-                <div class="col-md-3">
-                    <strong>Email:</strong><br>
-                    {{ $paciente->email ?? '—' }}
-                </div>
-
-<div class="col-md-3">
-    <strong>Tipo de paciente:</strong><br>
-
-    @if($paciente->es_ortodoncia || $paciente->es_protesis)
-
-        @if($paciente->es_ortodoncia)
-            <span class="badge bg-primary me-1">
-                <i class="fa-solid fa-tooth me-1"></i> Ortodoncia
-            </span>
-        @endif
-
-        @if($paciente->es_protesis)
-            <span class="badge bg-warning text-dark">
-                <i class="fa-solid fa-teeth-open me-1"></i> Prótesis
-            </span>
-        @endif
-
-    @else
-        <span class="badge bg-secondary">
-            <i class="fa-solid fa-user me-1"></i> General
-        </span>
-    @endif
-</div>
-
+    <header class="record-hero">
+        <div class="record-identity">
+            <x-record-avatar :name="$paciente->nombre" class="record-avatar--large" />
+            <div>
+                <p class="record-hero__label">Ficha del paciente</p>
+                <h1>{{ $paciente->nombre }}</h1>
+                <x-patient-type-badges :patient="$paciente" />
             </div>
         </div>
+
+        <div class="record-hero__actions">
+            <a href="{{ route('pacientes.odontograma', $paciente) }}" class="btn btn-primary">
+                <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
+            </a>
+            <a href="{{ route('pacientes.historial', $paciente) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-medical" aria-hidden="true"></i> Historial
+            </a>
+            <a href="{{ route('pacientes.edit', $paciente) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-pencil" aria-hidden="true"></i> Editar
+            </a>
+        </div>
+    </header>
+
+    <div class="record-detail__layout">
+        <section class="record-panel" aria-labelledby="paciente-datos">
+            <h2 id="paciente-datos"><i class="bi bi-person-vcard" aria-hidden="true"></i> Datos generales y contacto</h2>
+            <dl class="record-facts">
+                <div>
+                    <dt>Teléfono</dt>
+                    <dd>
+                        @if ($paciente->telefono)
+                            <a href="tel:{{ $paciente->telefono }}">{{ $paciente->telefono }}</a>
+                        @else
+                            —
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt>Correo</dt>
+                    <dd>
+                        @if ($paciente->email)
+                            <a href="mailto:{{ $paciente->email }}">{{ $paciente->email }}</a>
+                        @else
+                            —
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt>Fecha de nacimiento</dt>
+                    <dd>
+                        {{ $paciente->fecha_nacimiento
+                            ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->format('d/m/Y')
+                            : '—' }}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Sexo</dt>
+                    <dd>{{ $sexo }}</dd>
+                </div>
+                <div>
+                    <dt>Tipo de sangre</dt>
+                    <dd>{{ $paciente->tipo_sangre ?: '—' }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="record-panel" aria-labelledby="paciente-emergencia">
+            <h2 id="paciente-emergencia"><i class="bi bi-telephone-forward" aria-hidden="true"></i> Contacto de emergencia</h2>
+            <dl class="record-facts record-facts--single">
+                <div>
+                    <dt>Nombre</dt>
+                    <dd>{{ $paciente->contacto_emergencia ?: '—' }}</dd>
+                </div>
+                <div>
+                    <dt>Teléfono</dt>
+                    <dd>
+                        @if ($paciente->telefono_emergencia)
+                            <a href="tel:{{ $paciente->telefono_emergencia }}">{{ $paciente->telefono_emergencia }}</a>
+                        @else
+                            —
+                        @endif
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="record-panel record-panel--wide" aria-labelledby="paciente-consulta">
+            <h2 id="paciente-consulta"><i class="bi bi-chat-left-text" aria-hidden="true"></i> Motivo de consulta</h2>
+            <p class="record-notes">{{ $paciente->motivo_consulta ?: '—' }}</p>
+        </section>
+
+        <section class="record-panel record-panel--wide" aria-labelledby="paciente-informacion-medica">
+            <h2 id="paciente-informacion-medica"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Información médica</h2>
+            <dl class="record-facts record-facts--notes">
+                @foreach ($antecedentes as $etiqueta => $valor)
+                    <div>
+                        <dt>{{ $etiqueta }}</dt>
+                        <dd>{{ $valor ?: '—' }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
     </div>
-
-    {{-- ===== INFORMACIÓN MÉDICA ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-heart-pulse me-1"></i> Información médica
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-
-                <div class="col-md-6">
-                    <strong>Alergias:</strong><br>
-                    {{ $paciente->alergias ?: '—' }}
-                </div>
-                
-                <div class="col-md-6">
-                    <strong>Antecedentes heredofamiliares:</strong><br>
-                    {{ $paciente->antecedentes_heredofamiliares ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Antecedentes patológicos:</strong><br>
-                    {{ $paciente->antecedentes_patologicos ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Antecedentes no patológicos:</strong><br>
-                    {{ $paciente->antecedentes_no_patologicos ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Tratamiento médico / medicamentos:</strong><br>
-                    {{ $paciente->tratamiento_medico ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Enfermedades relevantes:</strong><br>
-                    {{ $paciente->enfermedades ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Traumatismos:</strong><br>
-                    {{ $paciente->traumatismos ?: '—' }}
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Transfusiones / cirugías:</strong><br>
-                    {{ $paciente->transfusiones_cirugias ?: '—' }}
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    {{-- ===== MOTIVO DE CONSULTA ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-chat-left-text me-1"></i> Motivo de consulta
-        </div>
-        <div class="card-body">
-            {{ $paciente->motivo_consulta ?: '—' }}
-        </div>
-    </div>
-
-    {{-- ===== CONTACTO DE EMERGENCIA ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-header bg-info bg-opacity-25 fw-semibold">
-            <i class="bi bi-telephone-forward me-1"></i> Contacto de emergencia
-        </div>
-        <div class="card-body">
-            <strong>Nombre:</strong>
-            {{ $paciente->contacto_emergencia ?? '—' }} <br>
-
-            <strong>Teléfono:</strong>
-            {{ $paciente->telefono_emergencia ?? '—' }}
-        </div>
-    </div>
-
 </div>
 @endsection

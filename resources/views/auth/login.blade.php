@@ -60,12 +60,12 @@
     </div>
 
     {{-- LOGIN PREMIUM DERECHO --}}
-    <div class="flex items-center justify-center px-6 bg-gray-50 relative overflow-hidden">
+    <div class="flex items-center justify-center px-3 py-6 sm:px-6 lg:py-0 bg-gray-50 relative overflow-hidden">
 
         <div class="w-full max-w-md bg-white
                     rounded-3xl shadow-2xl
                     border border-gray-200
-                    p-10 relative overflow-hidden animate-fadeIn">
+                    p-5 sm:p-8 lg:p-10 relative overflow-hidden animate-fadeIn">
 
             {{-- Logo derecho inmóvil --}}
             <div class="flex justify-center mb-6">
@@ -109,7 +109,7 @@
                 </div>
 
                 {{-- Remember & Forgot --}}
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <label class="flex items-center gap-2 text-gray-600">
                         <input type="checkbox" name="remember" class="rounded text-blue-600">
                         Recordarme

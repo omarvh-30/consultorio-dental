@@ -88,7 +88,7 @@
         @if($protesisActiva)
         <div class="card border-2 shadow-sm mb-4">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="treatment-card-layout d-flex justify-content-between align-items-start gap-2">
                     <div>
                         <div class="fw-semibold mb-2">
                             <i class="fa-solid fa-circle-play me-1 text-success"></i>
@@ -121,7 +121,7 @@
                         @endif
                     </div>
 
-                    <div class="d-flex flex-column gap-2 text-end">
+                    <div class="treatment-actions d-flex flex-column gap-2 text-end">
                         <button type="button" class="btn btn-outline-secondary btn-sm"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalSeguimientoProtesis-{{ $protesisActiva->id }}">
@@ -171,7 +171,7 @@
             <div class="card mb-3 border
                 {{ $protesis->estado === 'finalizada' ? 'border-success' : 'border-secondary' }}">
 
-                <div class="card-body d-flex justify-content-between align-items-start">
+                <div class="card-body treatment-card-layout d-flex justify-content-between align-items-start">
 
                     <div>
                         <h6 class="mb-1">
@@ -192,7 +192,7 @@
                     </div>
 
                     {{-- ===== ACCIONES ===== --}}
-                    <div class="d-flex flex-column gap-2 text-end">
+                    <div class="treatment-actions d-flex flex-column gap-2 text-end">
                         <button type="button" class="btn btn-outline-secondary btn-sm"
                                 data-bs-toggle="modal"
                                 data-bs-target="#modalSeguimientoProtesis-{{ $protesis->id }}">
@@ -241,7 +241,7 @@
 {{-- ================= MODAL NUEVA PRÓTESIS PREMIUM LIGERA ================= --}}
 @if(!$protesisActiva)
 <div class="modal fade" id="modalNuevaProtesis" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <form method="POST" action="{{ route('protesis.store', $paciente->id) }}"
               class="modal-content border-0 shadow-sm rounded-3 overflow-hidden">
             @csrf
@@ -332,7 +332,7 @@
 {{-- ================= MODAL FINALIZAR PRÓTESIS PREMIUM ================= --}}
 @if($puedeFinalizar)
 <div class="modal fade" id="modalFinalizarProtesis" tabindex="-1">
-    <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-dialog modal-md modal-dialog-centered modal-dialog-scrollable">
         <form method="POST"
               action="{{ route('protesis.finalizar', $protesisActiva->id) }}"
               class="modal-content border-0 shadow-sm rounded-3 overflow-hidden">
@@ -394,7 +394,7 @@
 @endphp
 <div class="modal fade" id="modalSeguimientoProtesis-{{ $protesis->id }}" tabindex="-1"
      aria-labelledby="tituloSeguimientoProtesis-{{ $protesis->id }}">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
             {{-- HEADER --}}

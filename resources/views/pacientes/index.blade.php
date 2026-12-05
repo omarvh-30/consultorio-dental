@@ -4,12 +4,12 @@
 <div class="container py-4">
 
     {{-- ===== HEADER ===== --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="header-title mb-0">
+            <h1 class="h3 header-title mb-0">
                 <i class="fa-solid fa-tooth me-2 text-primary"></i>
                 Pacientes
-            </h3>
+            </h1>
             <div class="subtitle">Gestión clínica dental</div>
         </div>
 
@@ -26,144 +26,128 @@
         </div>
     @endif
 
-    {{-- ===== FILTROS ===== --}}
-    <div class="card shadow-soft mb-4">
-        <div class="card-body">
-            <form method="GET" action="{{ route('pacientes.index') }}" class="row g-3">
+    @php
+        $filtrosActivos = array_intersect_key([
+            'q' => 'Búsqueda: ' . ($filtros['q'] ?? ''),
+            'tipo' => 'Tipo: ' . ($tipos[$filtros['tipo'] ?? ''] ?? ''),
+            'nombre' => 'Nombre: ' . ($filtros['nombre'] ?? ''),
+            'telefono' => 'Teléfono: ' . ($filtros['telefono'] ?? ''),
+            'email' => 'Correo: ' . ($filtros['email'] ?? ''),
+        ], $filtros);
+    @endphp
 
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Paciente</label>
-                    <input type="text" name="nombre" class="form-control"
-                           placeholder="Nombre del paciente"
-                           value="{{ request('nombre') }}">
-                </div>
+    <x-list-search form-id="buscar-pacientes" route-name="pacientes.index" search-label="Buscar pacientes"
+                   placeholder="Nombre, teléfono o correo" :filters="$filtros" :active-labels="$filtrosActivos"
+                   :total="$pacientes->count()" singular="paciente" plural="pacientes">
+        <x-slot:hidden>
+            @foreach (['nombre', 'telefono', 'email'] as $campo)
+                @if (isset($filtros[$campo]))
+                    <input type="hidden" name="{{ $campo }}" value="{{ $filtros[$campo] }}">
+                @endif
+            @endforeach
+        </x-slot:hidden>
 
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Teléfono</label>
-                    <input type="text" name="telefono" class="form-control"
-                           placeholder="Teléfono"
-                           value="{{ request('telefono') }}">
-                </div>
-
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">Email</label>
-                    <input type="text" name="email" class="form-control"
-                           placeholder="Email"
-                           value="{{ request('email') }}">
-                </div>
-
-                <div class="col-md-2 d-flex align-items-end gap-2">
-                    <button class="btn btn-primary w-100">
-                        <i class="bi bi-search"></i>
-                    </button>
-
-                    @if(request()->hasAny(['nombre','telefono','email']))
-                        <a href="{{ route('pacientes.index') }}"
-                           class="btn btn-light w-100">
-                            <i class="bi bi-x-lg"></i>
-                        </a>
-                    @endif
-                </div>
-            </form>
+        <div class="list-search__field">
+            <label for="pacientes-tipo" class="form-label small fw-semibold mb-1">Tipo de paciente</label>
+            <select id="pacientes-tipo" name="tipo" class="form-select">
+                <option value="">Todos los tipos</option>
+                @foreach ($tipos as $valor => $etiqueta)
+                    <option value="{{ $valor }}" @selected(($filtros['tipo'] ?? '') === $valor)>{{ $etiqueta }}</option>
+                @endforeach
+            </select>
         </div>
-    </div>
+    </x-list-search>
 
-    {{-- ===== TABLA ===== --}}
-    <div class="card shadow-soft">
-        <div class="card-body p-0 ">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-info">
-                    <tr>
-                        <th class="ps-4">Paciente</th>
-                        <th>Teléfono</th>
-                        <th>Email</th>
-                        <th class="text-center">Tipo</th>
-                        <th class="text-center" width="220">Acciones</th>
+    @fragment('resultados-busqueda')
+    <div id="buscar-pacientes-resultados" class="record-list">
+        <table class="table table-hover align-middle mb-0 record-table" role="table" aria-label="Pacientes">
+            <thead role="rowgroup">
+                <tr role="row">
+                    <th scope="col" role="columnheader">Paciente</th>
+                    <th scope="col" role="columnheader">Contacto</th>
+                    <th scope="col" role="columnheader">Tipo de paciente</th>
+                    <th scope="col" role="columnheader" class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody role="rowgroup">
+                @forelse ($pacientes as $paciente)
+                    <tr role="row">
+                        <td class="record-table__title" role="cell">
+                            <div class="record-identity">
+                                <x-record-avatar :name="$paciente->nombre" />
+                                <a href="{{ route('pacientes.show', $paciente) }}" class="record-identity__name">
+                                    {{ $paciente->nombre }}
+                                </a>
+                            </div>
+                        </td>
+                        <td class="record-table__contact" role="cell">
+                            <span class="record-table__label" aria-hidden="true">Contacto</span>
+                            <div class="record-contact">
+                                @if ($paciente->telefono)
+                                    <a href="tel:{{ $paciente->telefono }}">
+                                        <i class="bi bi-telephone" aria-hidden="true"></i> {{ $paciente->telefono }}
+                                    </a>
+                                @endif
+                                @if ($paciente->email)
+                                    <a href="mailto:{{ $paciente->email }}">
+                                        <i class="bi bi-envelope" aria-hidden="true"></i> {{ $paciente->email }}
+                                    </a>
+                                @endif
+                                @if (!$paciente->telefono && !$paciente->email)
+                                    <span class="text-muted">Sin datos de contacto</span>
+                                @endif
+                            </div>
+                        </td>
+                        <td class="record-table__types" role="cell">
+                            <x-patient-type-badges :patient="$paciente" />
+                        </td>
+                        <td class="record-table__actions" role="cell">
+                            <x-record-actions :label="'Más acciones de ' . $paciente->nombre">
+                                <x-slot:primary>
+                                    <a href="{{ route('pacientes.odontograma', $paciente) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
+                                    </a>
+                                </x-slot:primary>
+                                <li>
+                                    <a href="{{ route('pacientes.show', $paciente) }}" class="dropdown-item">
+                                        <i class="bi bi-person-vcard" aria-hidden="true"></i> Ver ficha
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('pacientes.edit', $paciente) }}" class="dropdown-item">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Editar paciente
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('pacientes.historial', $paciente) }}" class="dropdown-item">
+                                        <i class="bi bi-file-medical" aria-hidden="true"></i> Historial clínico
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('pacientes.destroy', $paciente) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="dropdown-item text-danger"
+                                                onclick="return confirm('¿Eliminar paciente?')">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Eliminar paciente
+                                        </button>
+                                    </form>
+                                </li>
+                            </x-record-actions>
+                        </td>
                     </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($pacientes as $paciente)
-                        <tr>
-                            <td class="ps-4 fw-semibold">
-                                {{ $paciente->nombre }}
-                            </td>
-                            <td>{{ $paciente->telefono }}</td>
-                            <td>{{ $paciente->email }}</td>
-
-<td class="text-center">
-
-    @if($paciente->es_ortodoncia || $paciente->es_protesis)
-
-        @if($paciente->es_ortodoncia)
-            <i class="fa-solid fa-tooth text-primary me-1"
-               data-bs-toggle="tooltip"
-               title="Ortodoncia"></i>
-        @endif
-
-        @if($paciente->es_protesis)
-            <i class="fa-solid fa-teeth-open text-warning"
-               data-bs-toggle="tooltip"
-               title="Prótesis"></i>
-        @endif
-
-    @else
-        <i class="fa-solid fa-user text-secondary"
-           data-bs-toggle="tooltip"
-           title="Consulta general"></i>
-    @endif
-
-</td>
-
-
-                            <td class="text-center">
-                                <a href="{{ route('pacientes.show', $paciente) }}"
-                                   class="btn btn-outline-primary btn-icon"
-                                   title="Ver">
-                                    <i class="bi bi-eye"></i>
-                                </a>
-
-                                <a href="{{ route('pacientes.edit', $paciente) }}"
-                                   class="btn btn-outline-warning btn-icon"
-                                   title="Editar">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
-
-                                <a href="{{ route('pacientes.historial', $paciente) }}"
-                                   class="btn btn-outline-success btn-icon"
-                                   title="Historial">
-                                    <i class="bi bi-file-medical"></i>
-                                </a>
-
-                                <a href="{{ route('pacientes.odontograma', $paciente) }}"
-                                   class="btn btn-outline-dark btn-icon"
-                                   title="Odontograma">
-                                    <i class="fa-solid fa-teeth-open"></i>
-                                </a>
-
-                                <form action="{{ route('pacientes.destroy', $paciente) }}"
-                                      method="POST" class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-outline-danger btn-icon"
-                                            title="Eliminar"
-                                            onclick="return confirm('¿Eliminar paciente?')">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
-                                No hay pacientes registrados
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                @empty
+                    <tr role="row">
+                        <td colspan="4" class="record-table__empty" role="cell">
+                            {{ $filtros ? 'No hay pacientes que coincidan con los filtros.' : 'No hay pacientes registrados' }}
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+    @endfragment
 
 </div>
 @endsection

@@ -152,7 +152,7 @@
 
         <h6 class="fw-bold mb-3">Tipo de Paciente</h6>
 
-        <div class="d-flex align-items-center gap-8">
+        <div class="d-flex flex-wrap align-items-center gap-3 gap-lg-4">
 
             {{-- Ortodoncia --}}
             <div class="form-check form-switch d-flex align-items-center gap-1 mb-0">

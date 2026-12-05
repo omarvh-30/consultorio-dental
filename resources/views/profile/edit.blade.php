@@ -5,7 +5,7 @@
 <div class="container py-4">
 
     {{-- ================= HEADER ================= --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div class="page-heading d-flex flex-wrap justify-content-between align-items-center mb-4">
 
         <div>
             <h3 class="fw-bold mb-1">
@@ -17,7 +17,7 @@
             </div>
         </div>
 
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('dashboard') }}" class="btn btn-secondary shadow-sm">
                 <i class="bi bi-arrow-left me-1"></i> Volver
             </a>

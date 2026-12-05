@@ -8,6 +8,7 @@ use App\Models\Odontograma;
 use App\Models\HistoriaOdontologica;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\TreatmentCatalog;
 use App\Models\TreatmentPlan;
@@ -20,27 +21,50 @@ class PacienteController extends Controller
     /**
      * Mostrar listado de pacientes
      */
-public function index(Request $request)
-{
-    $pacientes = Paciente::query()
+    public function index(Request $request)
+    {
+        $tipos = [
+            'general' => 'Consulta general',
+            'ortodoncia' => 'Ortodoncia',
+            'protesis' => 'Prótesis',
+        ];
+        $filtros = array_filter($request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'tipo' => ['nullable', Rule::in(array_keys($tipos))],
+            'nombre' => ['nullable', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'string', 'max:255'],
+        ]), fn ($valor) => $valor !== null && $valor !== '');
 
-        ->when($request->filled('nombre'), function ($query) use ($request) {
-            $query->where('nombre', 'like', '%' . $request->nombre . '%');
-        })
+        $query = Paciente::query();
 
-        ->when($request->filled('telefono'), function ($query) use ($request) {
-            $query->where('telefono', 'like', '%' . $request->telefono . '%');
-        })
+        if (isset($filtros['q'])) {
+            $termino = '%' . $filtros['q'] . '%';
+            $query->where(fn ($coincidencias) => $coincidencias
+                ->whereLike('nombre', $termino)
+                ->orWhereLike('telefono', $termino)
+                ->orWhereLike('email', $termino));
+        }
 
-        ->when($request->filled('email'), function ($query) use ($request) {
-            $query->where('email', 'like', '%' . $request->email . '%');
-        })
+        foreach (['nombre', 'telefono', 'email'] as $campo) {
+            if (isset($filtros[$campo])) {
+                $query->whereLike($campo, '%' . $filtros[$campo] . '%');
+            }
+        }
 
-        ->orderBy('nombre')
-        ->get();
+        match ($filtros['tipo'] ?? null) {
+            'general' => $query->where('es_ortodoncia', false)->where('es_protesis', false),
+            'ortodoncia' => $query->where('es_ortodoncia', true),
+            'protesis' => $query->where('es_protesis', true),
+            default => null,
+        };
 
-    return view('pacientes.index', compact('pacientes'));
-}
+        $pacientes = $query->orderBy('nombre')->get();
+
+        $vista = view('pacientes.index', compact('pacientes', 'filtros', 'tipos'));
+
+        return $request->boolean('_listado') ? $vista->fragments() : $vista;
+    }
 
     /**
      * Mostrar formulario de creación

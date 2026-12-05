@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Cita;
 use App\Models\Paciente;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CitaController extends Controller
 {
@@ -13,30 +15,66 @@ class CitaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Cita::with('paciente');
+        $estados = [
+            'programada' => 'Programadas',
+            'atendida' => 'Atendidas',
+            'cancelada' => 'Canceladas',
+        ];
+        $periodos = ['hoy' => 'Hoy', 'semana' => 'Esta semana'];
+        $filtros = array_filter($request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'estado' => ['nullable', Rule::in(array_keys($estados))],
+            'periodo' => ['nullable', Rule::in(array_keys($periodos))],
+            'fecha' => ['nullable', 'date_format:Y-m-d'],
+            'paciente' => ['nullable', 'string', 'max:255'],
+        ]), fn ($valor) => $valor !== null && $valor !== '');
 
-        // 🔍 Filtro por estado
-        if ($request->filled('estado')) {
-            $query->where('estado', $request->estado);
+        $query = Cita::with('paciente')->withExists('evolucion');
+
+        if (isset($filtros['q'])) {
+            $termino = '%' . $filtros['q'] . '%';
+            $query->where(fn ($coincidencias) => $coincidencias
+                ->whereLike('motivo', $termino)
+                ->orWhereHas('paciente', fn ($paciente) => $paciente->whereLike('nombre', $termino)));
         }
 
-        // 🔍 Filtro por paciente
-        if ($request->filled('paciente')) {
-            $query->whereHas('paciente', function ($q) use ($request) {
-                $q->where('nombre', 'like', '%' . $request->paciente . '%');
-            });
+        if (isset($filtros['paciente'])) {
+            $query->whereHas('paciente', fn ($paciente) => $paciente
+                ->whereLike('nombre', '%' . $filtros['paciente'] . '%'));
         }
 
-        // 🔍 Filtro por fecha
-        if ($request->filled('fecha')) {
-            $query->whereDate('fecha_hora', $request->fecha);
+        if (isset($filtros['estado'])) {
+            $query->where('estado', $filtros['estado']);
+        }
+
+        if (isset($filtros['fecha'])) {
+            unset($filtros['periodo']);
+            $inicio = CarbonImmutable::parse($filtros['fecha'])->startOfDay();
+            $fin = $inicio->addDay();
+        } elseif (isset($filtros['periodo'])) {
+            $hoy = now()->toImmutable()->startOfDay();
+
+            [$inicio, $fin] = match ($filtros['periodo']) {
+                'hoy' => [$hoy, $hoy->addDay()],
+                'semana' => [
+                    $hoy->startOfWeek(CarbonImmutable::MONDAY),
+                    $hoy->startOfWeek(CarbonImmutable::MONDAY)->addWeek(),
+                ],
+            };
+        }
+
+        if (isset($inicio, $fin)) {
+            $query->where('fecha_hora', '>=', $inicio)
+                ->where('fecha_hora', '<', $fin);
         }
 
         $citas = $query
             ->orderBy('fecha_hora', 'desc')
             ->get();
 
-        return view('citas.index', compact('citas'));
+        $vista = view('citas.index', compact('citas', 'filtros', 'estados', 'periodos'));
+
+        return $request->boolean('_listado') ? $vista->fragments() : $vista;
     }
 
 
@@ -135,13 +173,11 @@ class CitaController extends Controller
                     'id' => $cita->id,
                     'title' => $cita->paciente->nombre,
                     'start' => $cita->fecha_hora,
-                    'color' => match ($cita->estado) {
-                        'programada' => '#ffc107',
-                        'atendida'   => '#198754',
-                        'cancelada'  => '#dc3545',
-                        default      => '#0d6efd',
-                    },
                     'url' => route('citas.show', $cita->id),
+                    'extendedProps' => [
+                        'estado' => $cita->estado,
+                        'motivo' => $cita->motivo,
+                    ],
                 ];
             })
         );
