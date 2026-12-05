@@ -59,7 +59,7 @@ test('los formularios conservan sus rutas, campos y valores al editar', function
         'alergias' => 'Ejemplo de alergia',
     ]);
     $cita = $paciente->citas()->create([
-        'estado' => 'cancelada',
+        'estado' => 'programada',
         'fecha_hora' => '2026-12-04 09:30:00',
         'motivo' => 'Motivo de edición',
         'observaciones' => 'Observación de edición',
@@ -76,21 +76,24 @@ test('los formularios conservan sus rutas, campos y valores al editar', function
         ->assertSee('action="'.route('pacientes.update', $paciente).'"', false)
         ->assertSee('name="_method" value="PUT"', false)
         ->assertSee('value="1995-08-20"', false)
-        ->assertSeeText('Ejemplo de alergia');
+        ->assertSeeText('Ejemplo de alergia')
+        ->assertSeeInOrder(['record-form__titulo--flotante', 'Guardar paciente', 'name="es_ortodoncia"'], false);
 
     $this->get(route('citas.create'))
         ->assertOk()
         ->assertSee('action="'.route('citas.store').'"', false)
         ->assertSee('name="paciente_id"', false)
-        ->assertDontSee('name="estado"', false);
+        ->assertDontSee('name="estado"', false)
+        ->assertSeeInOrder(['record-form__titulo--flotante', 'Guardar cita', 'name="paciente_id"'], false);
 
     $this->get(route('citas.edit', $cita))
         ->assertOk()
         ->assertSee('action="'.route('citas.update', $cita).'"', false)
         ->assertSee('name="_method" value="PUT"', false)
         ->assertSee('value="2026-12-04T09:30"', false)
-        ->assertSee('value="cancelada" selected', false)
-        ->assertSeeText('Observación de edición');
+        ->assertSee('value="programada" selected', false)
+        ->assertSeeText('Observación de edición')
+        ->assertSeeInOrder(['record-form__titulo--flotante', 'Guardar cita', 'name="paciente_id"'], false);
 });
 
 test('el historial muestra las citas más recientes primero y conserva sus notas clínicas', function () {
@@ -152,4 +155,47 @@ test('registrar una nota clínica requiere la firma y la muestra en el detalle d
         ->assertOk()
         ->assertSeeText('Diagnóstico de prueba')
         ->assertSee('src="'.$firma.'"', false);
+});
+
+test('el detalle solo muestra la evolución de su propia cita atendida y solo deja editar programadas', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente de prueba']);
+    $crear = fn ($estado, $motivo) => $paciente->citas()->create([
+        'estado' => $estado, 'fecha_hora' => now(), 'motivo' => $motivo,
+    ]);
+    $programada = $crear('programada', 'Revisión programada');
+    $cancelada = $crear('cancelada', 'Revisión cancelada');
+    $atendida = $crear('atendida', 'Revisión atendida');
+    $otra = $crear('atendida', 'Visita anterior');
+
+    $nota = fn ($cita, $diagnostico) => $cita->evolucion()->create([
+        'diagnostico' => $diagnostico, 'procedimiento' => 'Procedimiento clínico',
+    ]);
+    $nota($programada, 'Borrador de la cita programada');
+    $nota($cancelada, 'Nota registrada antes de cancelar');
+    $nota($atendida, 'Nota de la visita seleccionada');
+    $nota($otra, 'Nota de otra visita');
+
+    $this->get(route('citas.show', $cancelada))->assertOk()
+        ->assertSeeText('Revisión cancelada')->assertDontSeeText('Evolución clínica')
+        ->assertDontSeeText('Nota registrada antes de cancelar')->assertDontSeeText('Nota de otra visita')
+        ->assertDontSeeText('Editar cita')->assertDontSeeText('Registrar nota clínica');
+    $this->get(route('citas.show', $programada))->assertOk()
+        ->assertSeeText('Editar cita')->assertDontSeeText('Borrador de la cita programada');
+    $this->get(route('citas.show', $atendida))->assertOk()
+        ->assertSeeText('Nota de la visita seleccionada')->assertDontSeeText('Nota de otra visita')
+        ->assertDontSeeText('Editar cita');
+
+    $cambios = [
+        'estado' => 'programada', 'fecha_hora' => now()->format('Y-m-d H:i'), 'motivo' => 'Motivo actualizado',
+        'paciente_id' => $paciente->id,
+    ];
+    foreach ([$cancelada, $atendida] as $cerrada) {
+        $this->get(route('citas.edit', $cerrada))->assertForbidden();
+        $this->put(route('citas.update', $cerrada), $cambios)->assertForbidden();
+        expect($cerrada->refresh()->motivo)->not->toBe('Motivo actualizado');
+    }
+    $this->get(route('citas.edit', $programada))->assertOk();
+    $this->put(route('citas.update', $programada), $cambios)->assertRedirect(route('citas.index'));
+    expect($programada->refresh()->motivo)->toBe('Motivo actualizado');
 });

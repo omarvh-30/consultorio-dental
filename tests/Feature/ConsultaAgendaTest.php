@@ -6,11 +6,12 @@ use App\Support\ConsultaAgenda;
 
 test('la cita se consulta y documenta antes de marcarla como atendida, conservando la agenda', function () {
     $this->actingAs(User::factory()->create());
-    $paciente = Paciente::create(['nombre' => 'Paciente ficticio para consulta']);
+    $paciente = Paciente::create(['nombre' => 'Paciente ficticio para consulta', 'es_guardas' => true]);
     $otro = Paciente::create(['nombre' => 'Otro paciente ficticio']);
     $cita = $paciente->citas()->create([
         'fecha_hora' => now(),
         'motivo' => 'Consulta de prueba',
+        'observaciones' => 'Observación de la visita',
         'estado' => 'programada',
     ]);
     $contexto = ['agenda_origen' => 'calendario', 'agenda_fecha' => today()->toDateString(), 'agenda_vista' => 'timeGridDay'];
@@ -25,6 +26,12 @@ test('la cita se consulta y documenta antes de marcarla como atendida, conservan
         ->assertOk()->assertSeeText('Citas de hoy')->assertSeeText('Atender consulta')->assertSeeText('Agendar cita');
     $this->get(route('pacientes.odontograma', ['paciente' => $otro, 'cita' => $cita->id]))->assertNotFound();
     $this->get($consulta)->assertOk()->assertSeeText('Registrar nota clínica')
+        ->assertSee('consulta-cita--programada', false)
+        ->assertSee('consulta-cita__encabezado--estado', false)
+        ->assertSee('consulta-historial__lista', false)
+        ->assertSeeTextInOrder(['Paciente ficticio para consulta', 'Guardas gnatológicas', 'Datos de la cita', 'Fecha y hora', 'Motivo', 'Consulta de prueba', 'Observaciones', 'Observación de la visita', 'Nota clínica'])
+        ->assertSeeText('Sin nota clínica')
+        ->assertSee('modal-dialog-centered', false)
         ->assertSeeText('Marcar como atendida')->assertSeeText('Consulta de prueba')
         ->assertSee($regreso);
     expect($cita->refresh()->estado)->toBe('programada');
@@ -36,14 +43,28 @@ test('la cita se consulta y documenta antes de marcarla como atendida, conservan
     $this->get($consulta)->assertOk()->assertSeeText('La firma del paciente es obligatoria.');
     $this->post(route('evolucion.store', $cita), $nota + ['firma_base64' => $firma])
         ->assertSessionHasNoErrors()->assertRedirect($consulta);
-    $this->get($consulta)->assertOk()->assertSeeText('Ver nota clínica')->assertSeeText('Diagnóstico de prueba');
+    $this->get($consulta)->assertOk()
+        ->assertSeeInOrder(['id="consulta-confirmacion"', 'id="consulta-cita"', 'id="consulta-nota-registrada"'], false)
+        ->assertSeeText('Diagnóstico de prueba')->assertSee('src="'.$firma.'"', false)
+        ->assertDontSee('data-bs-target="#consulta-nota"', false)->assertDontSeeText('Sin nota clínica');
     expect($cita->refresh()->estado)->toBe('programada');
     $this->post(route('evolucion.store', $cita), $nota + ['firma_base64' => $firma])->assertSessionHasErrors('diagnostico');
     expect($cita->evolucion()->count())->toBe(1);
 
     $this->patch(route('citas.atender', $cita), ['desde_consulta' => 1] + $contexto)->assertRedirect($consulta);
     expect($cita->refresh()->estado)->toBe('atendida');
-    $this->get($consulta)->assertOk()->assertSeeText('Atendida')->assertDontSeeText('Marcar como atendida')->assertSee($regreso);
+    $this->get($consulta)->assertOk()->assertSee('consulta-cita--atendida', false)
+        ->assertSeeText('Diagnóstico de prueba')->assertDontSeeText('Registrar nota clínica')
+        ->assertDontSeeText('Marcar como atendida')->assertSee($regreso);
+
+    $sinNota = $paciente->citas()->create([
+        'fecha_hora' => today()->subDay(), 'motivo' => 'Cita anterior', 'estado' => 'atendida',
+    ]);
+    $respuesta = $this->get(ConsultaAgenda::odontograma($sinNota, $contexto))->assertOk()
+        ->assertSee('consulta-cita--atendida', false)->assertSeeText('Sin nota clínica')
+        ->assertSeeText('Registrar nota clínica');
+    $panelNota = str($respuesta->getContent())->after('id="consulta-nota-registrada"')->before('</section>');
+    expect((string) $panelNota)->not->toContain('Diagnóstico de prueba');
 });
 
 test('la cita nueva desde la ficha conserva al paciente y regresa a su ficha', function () {
@@ -89,4 +110,56 @@ test('el seguimiento de ortodoncia enlaza la visita de la misma fecha y conserva
     $this->get($destino)->assertOk()->assertSeeText('Seguimientos de esta cita')
         ->assertSee(route('citas.index', $contexto['agenda_filtros']));
     $this->get(route('pacientes.historial', $paciente))->assertOk()->assertSeeText('Seguimientos de esta cita');
+});
+
+test('el historial breve muestra las cuatro citas recientes y permite consultar sus PDF elegibles', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente PDF']);
+    $citas = collect(range(1, 5))->map(fn ($i) => $paciente->citas()->create([
+        'fecha_hora' => today()->subDays($i),
+        'motivo' => "Motivo de visita #{$i}",
+        'estado' => $i === 2 ? 'programada' : 'atendida',
+        'observaciones' => 'Detalles de la cita',
+    ]));
+    $atendida = $citas[0];
+    $programada = $citas[1];
+    foreach ([$atendida, $programada] as $cita) {
+        $cita->evolucion()->create(['diagnostico' => 'Diagnóstico de prueba', 'procedimiento' => 'Procedimiento de prueba']);
+    }
+
+    $consulta = ConsultaAgenda::odontograma($atendida);
+    $this->get($consulta)->assertOk()
+        ->assertSeeText('Odontograma clínico')
+        ->assertSeeTextInOrder(['Motivo de visita #1', 'Motivo de visita #2', 'Motivo de visita #3', 'Motivo de visita #4'])
+        ->assertDontSeeText('Motivo de visita #5')
+        ->assertSeeText('Este paciente tiene más citas registradas.')
+        ->assertSeeText('Ir al historial del paciente')
+        ->assertSee(route('citas.pdf', $atendida))
+        ->assertDontSee(route('citas.pdf', $programada));
+    $this->get(route('pacientes.historial', $paciente))->assertOk()->assertSeeText('Motivo de visita #5');
+
+    $this->get(route('citas.pdf', $atendida))->assertOk()
+        ->assertDownload("cita-{$atendida->id}-paciente-pdf.pdf");
+    $this->get(route('citas.pdf', ['cita' => $atendida, 'view' => 1]))
+        ->assertOk()->assertHeader('Content-Disposition', "inline; filename=cita-{$atendida->id}-paciente-pdf.pdf");
+    $this->get(route('citas.pdf', $programada))->assertNotFound();
+    $this->get(route('citas.pdf', $citas[2]))->assertNotFound();
+});
+
+test('cancelar desde el odontograma conserva la cita seleccionada y deshabilita la nota y el PDF', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente de cancelación']);
+    $cita = $paciente->citas()->create(['fecha_hora' => now(), 'motivo' => 'Revisión', 'estado' => 'programada']);
+    $cita->evolucion()->create(['diagnostico' => 'Nota previa', 'procedimiento' => 'Procedimiento previo']);
+    $contexto = ['agenda_origen' => 'calendario', 'agenda_fecha' => today()->toDateString(), 'agenda_vista' => 'timeGridDay'];
+    $consulta = ConsultaAgenda::odontograma($cita, $contexto);
+
+    $this->get($consulta)->assertOk()->assertSeeText('Confirmar cancelación');
+    $this->patch(route('citas.cancelar', $cita), ['desde_consulta' => 1] + $contexto)->assertRedirect($consulta);
+    expect($cita->refresh()->estado)->toBe('cancelada');
+    $this->get($consulta)->assertOk()
+        ->assertSee('consulta-cita--cancelada', false)->assertSeeText('Se canceló la cita.')
+        ->assertDontSeeText('Registrar nota clínica')->assertDontSee(route('citas.pdf', $cita));
+    $this->get(route('citas.pdf', $cita))->assertNotFound();
+    expect($cita->evolucion()->exists())->toBeTrue();
 });

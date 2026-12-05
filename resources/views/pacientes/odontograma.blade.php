@@ -8,24 +8,52 @@
 @section('content')
 <div class="container py-4">
 
-<div class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <div>
-        <a class="record-back mb-2" href="{{ $citaConsulta
+@include('pacientes.consulta.confirmacion')
+
+<header class="page-heading mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <a class="record-back mb-0" href="{{ $citaConsulta
             ? \App\Support\ConsultaAgenda::regreso($contextoConsulta, $citaConsulta)
             : route('pacientes.show', $paciente) }}">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             {{ !$citaConsulta || ($contextoConsulta['agenda_origen'] ?? null) === 'paciente' ? 'Volver a la ficha' : 'Volver a la agenda' }}
         </a>
-        <h1 class="h3 header-title mb-0">{{ $paciente->nombre }}</h1>
+        <div class="d-flex flex-wrap gap-2">
+            @if ($citaConsulta && ($contextoConsulta['agenda_origen'] ?? null) !== 'paciente')
+                <a class="btn btn-outline-secondary btn-sm" href="{{ route('pacientes.show', $paciente) }}">
+                    <i class="bi bi-person-vcard me-1" aria-hidden="true"></i> Ficha del paciente
+                </a>
+            @endif
+            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#consulta-historial">
+                <i class="bi bi-clock-history me-1" aria-hidden="true"></i> Historial de citas
+            </button>
+        </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-secondary btn-sm" href="{{ route('pacientes.show', $paciente) }}">Ficha del paciente</a>
-        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#consulta-historial">
-            <i class="bi bi-clock-history me-1" aria-hidden="true"></i> Historial de citas
-        </button>
+    <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+        <h1 class="h3 header-title mb-0 text-break">{{ $paciente->nombre }}</h1>
+
+        @if ($mostrarOrtodoncia || $paciente->es_protesis || $mostrarGuardas)
+            <ul class="consulta-tratamientos list-unstyled d-flex flex-wrap align-items-center gap-2 mb-0" aria-label="Tratamientos del paciente">
+                @if ($mostrarOrtodoncia)
+                    <li class="d-inline-flex align-items-center gap-1">
+                        <x-ortodoncia-icon class="text-primary" /> Ortodoncia
+                    </li>
+                @endif
+                @if ($paciente->es_protesis)
+                    <li class="d-inline-flex align-items-center gap-1">
+                        <i class="fa-solid fa-teeth-open text-warning" aria-hidden="true"></i> Prótesis
+                    </li>
+                @endif
+                @if ($mostrarGuardas)
+                    <li class="d-inline-flex align-items-center gap-1">
+                        <x-guarda-icon class="guarda-tono" /> Guardas gnatológicas
+                    </li>
+                @endif
+            </ul>
+        @endif
     </div>
-</div>
+</header>
 
 @if ($citaConsulta)
     @include('pacientes.consulta.resumen')
@@ -42,88 +70,19 @@ document.addEventListener('DOMContentLoaded', function () {
 @endif
 
 
-@if(session('success'))
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body d-flex align-items-start">
-
-        <i class="fa-solid fa-circle-check text-success fa-lg me-3 mt-1"></i>
-
-        <div>
-            <div class="fw-semibold text-success">
-                Operación realizada correctamente
-            </div>
-
-            <div class="small text-muted">
-                {{ session('success') }}
-            </div>
-        </div>
-
-    </div>
-</div>
-@endif
-
-
-
-
-@php
-    $tratamientos = array_filter([
-        $mostrarOrtodoncia ? 'Ortodoncia' : null,
-        $paciente->es_protesis ? 'Prótesis' : null,
-        $mostrarGuardas ? 'Guardas gnatológicas' : null,
-    ]);
-@endphp
-
-@if ($tratamientos)
-    <div class="card border-0 shadow-sm mb-3">
-        <div class="card-body d-flex align-items-center gap-3">
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                @if ($mostrarOrtodoncia)
-                    <x-ortodoncia-icon class="fs-2 text-primary bg-transparent border-0 p-0" />
-                @endif
-                @if ($paciente->es_protesis)
-                    <i class="fa-solid fa-teeth-open fa-2x text-warning" aria-hidden="true"></i>
-                @endif
-                @if ($mostrarGuardas)
-                    <x-guarda-icon class="fs-2 text-purple-600 bg-transparent border-0 p-0" aria-hidden="true"/>
-                @endif
-            </div>
-            <div>
-                <div class="fw-semibold">{{ implode(' · ', $tratamientos) }}</div>
-                <p class="small text-muted mb-0">Seguimiento clínico desde las pestañas correspondientes</p>
-            </div>
-        </div>
-    </div>
-@endif
-
-
-
-
-
-
-
-
 {{-- =========================
      SECCIÓN FIJA: ODONTOGRAMA PREMIUM
 ========================== --}}
 
-<div class="card border-0 shadow-sm mb-4">
+<section class="card border-0 shadow-sm mb-4" aria-labelledby="odontograma-titulo">
 
-{{-- 🔹 HEADER PREMIUM --}}
-<div class="card-header bg-gradient border-0"
-     style="background: linear-gradient(45deg,#0d6efd,#0dcaf0);">
+<div class="card-header odontograma-encabezado">
 
     <div class="d-flex justify-content-between align-items-center">
 
-        <div class="text-white">
-            <h5 class="mb-0">
-                <i class="fa-solid fa-teeth-open me-2"></i>
-                Odontograma Clínico
-            </h5>
-
-            <small class="opacity-75">
-                Registro gráfico del estado dental
-            </small>
-        </div>
+        <h2 class="h5 mb-0" id="odontograma-titulo">
+            <i class="fa-solid fa-teeth-open me-2 text-primary" aria-hidden="true"></i> Odontograma clínico
+        </h2>
 
         <button type="button"
             class="btn btn-light btn-sm rounded-circle"
@@ -181,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </div>
 
 </div>
-</div>
+</section>
 
 
 {{-- =========================

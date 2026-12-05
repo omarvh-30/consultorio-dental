@@ -39,8 +39,9 @@
                 </div>
 
                 {{-- DROPDOWN PREMIUM --}}
-                <div x-data="{ open: false }" class="relative" x-cloak>
-                    <button @click="open = !open"
+                <div x-data="{ open: false }" class="relative">
+                    <button type="button" @click="open = !open"
+                        aria-controls="app-account-menu" aria-expanded="false" :aria-expanded="open.toString()"
                         class="flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 rounded-md text-blue-700 font-medium transition">
                         <span>Cuenta</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -50,7 +51,7 @@
                     </button>
 
                     {{-- CONTENIDO DEL DROPDOWN --}}
-                    <div x-show="open" 
+                    <div id="app-account-menu" x-show="open" style="display: none;"
                         x-transition:enter="transition ease-out duration-200"
                         x-transition:enter-start="opacity-0 transform scale-95"
                         x-transition:enter-end="opacity-100 transform scale-100"

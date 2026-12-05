@@ -188,6 +188,7 @@
 .clinic-dashboard__tone--ortodoncia { --dashboard-color: var(--accent-success); }
 .clinic-dashboard__tone--protesis { --dashboard-color: var(--dashboard-amber); }
 .clinic-dashboard__tone--limpieza { --dashboard-color: var(--dashboard-teal); }
+.clinic-dashboard__tone--guarda { --dashboard-color: var(--guarda-acento); }
 .clinic-dashboard__status--programada { --dashboard-color: var(--dashboard-amber); }
 .clinic-dashboard__status--atendida { --dashboard-color: var(--accent-success); }
 .clinic-dashboard__status--cancelada { --dashboard-color: var(--accent-danger); }
@@ -447,10 +448,6 @@
         font-size: .8125rem;
     }
 
-    .clinic-dashboard__metric:last-child {
-        grid-column: span 2;
-    }
-
     .clinic-dashboard__appointment {
         grid-template-columns: auto minmax(0, 1fr) .75rem;
     }
@@ -468,15 +465,7 @@
 
 @media (min-width: 375px) and (max-width: 575.98px) {
     .clinic-dashboard__metrics {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
-
-    .clinic-dashboard__metric {
-        grid-column: span 2;
-    }
-
-    .clinic-dashboard__metric:nth-last-child(-n + 2) {
-        grid-column: span 3;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -508,6 +497,6 @@
 
 @media (min-width: 1200px) {
     .clinic-dashboard__metrics {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 }

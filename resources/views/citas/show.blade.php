@@ -22,12 +22,10 @@
         <div class="record-hero__actions">
             @if ($cita->estado === 'programada')
                 <a class="btn btn-primary" href="{{ \App\Support\ConsultaAgenda::odontograma($cita, $contextoAgenda) }}">Atender consulta</a>
-            @endif
-            @if ($cita->estado !== 'atendida')
-                <a href="{{ route('citas.edit', $cita) }}" class="btn btn-primary">
+                <a href="{{ route('citas.edit', $cita) }}" class="btn btn-outline-primary">
                     <i class="bi bi-pencil" aria-hidden="true"></i> Editar cita
                 </a>
-            @elseif (!$cita->evolucion)
+            @elseif ($cita->estado === 'atendida' && !$cita->evolucion)
                 <a href="{{ route('evolucion.create', $cita) }}" class="btn btn-primary">
                     <i class="bi bi-file-medical" aria-hidden="true"></i> Registrar nota clínica
                 </a>
@@ -65,7 +63,7 @@
             </dl>
         </section>
 
-        @if ($cita->evolucion)
+        @if ($cita->estado === 'atendida' && $cita->evolucion)
             <section class="record-panel" aria-labelledby="cita-evolucion">
                 <h2 id="cita-evolucion"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Evolución clínica</h2>
                 <dl class="record-facts record-facts--single record-facts--notes">

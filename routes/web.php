@@ -75,6 +75,8 @@ Route::middleware('auth')->group(function () {
     Route::post('odontograma/guardar', [PacienteController::class, 'guardarOdontograma'])
         ->name('odontograma.guardar');
 
+    Route::get('citas/{cita}/pdf', [PacientePdfController::class, 'cita'])->name('citas.pdf');
+
     // PDF
     Route::get('pacientes/{paciente}/odontograma/pdf',[PacientePdfController::class, 'odontograma'])
         ->name('pacientes.odontograma.pdf');

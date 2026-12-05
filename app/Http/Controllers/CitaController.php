@@ -7,6 +7,7 @@ use App\Models\Paciente;
 use App\Support\ConsultaAgenda;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class CitaController extends Controller
@@ -121,7 +122,10 @@ class CitaController extends Controller
      */
     public function show(Cita $cita)
     {
-        $cita->load('paciente', 'evolucion.firma');
+        $cita->load('paciente');
+        if ($cita->estado === 'atendida') {
+            $cita->load('evolucion.firma');
+        }
 
         return view('citas.show', compact('cita'));
     }
@@ -131,6 +135,8 @@ class CitaController extends Controller
      */
     public function edit(Cita $cita)
     {
+        abort_unless($cita->estado === 'programada', 403);
+
         $pacientes = Paciente::orderBy('nombre')->get();
         return view('citas.edit', compact('cita', 'pacientes'));
     }
@@ -140,14 +146,21 @@ class CitaController extends Controller
      */
     public function update(Request $request, Cita $cita)
     {
-        $request->validate([
+        abort_unless($cita->estado === 'programada', 403);
+
+        $datos = $request->validate([
             'paciente_id' => 'required|exists:pacientes,id',
             'fecha_hora' => 'required|date',
             'motivo' => 'required|string|max:255',
             'estado' => 'required|in:programada,atendida,cancelada',
+            'observaciones' => 'nullable|string',
         ]);
 
-        $cita->update($request->all());
+        DB::transaction(function () use ($cita, $datos) {
+            $actual = Cita::query()->lockForUpdate()->findOrFail($cita->id);
+            abort_unless($actual->estado === 'programada', 403);
+            $actual->update($datos);
+        });
 
         return redirect()->route('citas.index')
             ->with('success', 'Cita actualizada correctamente');
@@ -207,18 +220,19 @@ class CitaController extends Controller
         return $regreso->with('success', 'La cita fue marcada como atendida.');
     }
 
-    public function cancelar(Cita $cita)
-    {  
-    if ($cita->estado !== 'programada') {
-        return redirect()->route('citas.index');
+    public function cancelar(Request $request, Cita $cita)
+    {
+        $destino = $request->boolean('desde_consulta')
+            ? ConsultaAgenda::odontograma($cita, $request->all())
+            : route('citas.index');
+
+        $cancelada = Cita::query()->whereKey($cita->id)->where('estado', 'programada')
+            ->update(['estado' => 'cancelada']);
+
+        if (!$cancelada) {
+            return redirect($destino)->with('error', 'Solo se pueden cancelar citas programadas.');
+        }
+
+        return redirect($destino)->with('success', 'Cita cancelada correctamente.');
     }
-
-    $cita->update([
-        'estado' => 'cancelada'
-    ]);
-
-    return redirect()->route('citas.index')
-        ->with('success', 'Cita cancelada correctamente');
-    }
-
 }

@@ -17,14 +17,16 @@
 }
 
 .record-list,
-.record-detail {
+.record-detail,
+.consulta-cita,
+.consulta-historial {
     --record-primary: #2051a2;
     --record-warning: #815700;
     --record-success: #17603d;
     --record-danger: #a92639;
 }
 
-[data-bs-theme="dark"] :is(.record-list, .record-detail) {
+[data-bs-theme="dark"] :is(.record-list, .record-detail, .consulta-cita, .consulta-historial) {
     --record-primary: var(--accent-primary);
     --record-warning: var(--accent-warning);
     --record-success: var(--accent-success);
@@ -553,4 +555,121 @@
     .record-detail__layout {
         grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
     }
+}
+
+.consulta-cita {
+    --consulta-acento: var(--accent-primary);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    margin-block-end: 1rem;
+    border: 1px solid var(--border-soft);
+    border-radius: .875rem;
+    background: var(--bg-card);
+}
+
+.consulta-cita--programada { --consulta-acento: var(--accent-warning); }
+.consulta-cita--atendida { --consulta-acento: var(--accent-success); }
+.consulta-cita--cancelada { --consulta-acento: var(--accent-danger); }
+
+.consulta-tratamientos {
+    font-size: .8125rem;
+}
+
+.consulta-tratamientos > li {
+    padding: .4rem .65rem;
+    border: 1px solid var(--border-soft);
+    border-radius: .625rem;
+    background: var(--bg-card);
+}
+
+.odontograma-encabezado {
+    color: var(--text-main);
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.consulta-cita--cancelada .consulta-cita__encabezado--estado {
+    color: var(--record-danger);
+}
+
+.consulta-cita__encabezado {
+    padding: .85rem 1rem;
+    border-block-end: 1px solid var(--border-soft);
+}
+
+.consulta-cita__encabezado--estado {
+    background: color-mix(in srgb, var(--consulta-acento) 17%, var(--bg-card));
+    border-start-start-radius: .875rem;
+}
+
+.consulta-cita__contenido {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.consulta-cita__nota {
+    border-inline-start: 1px solid var(--border-soft);
+    scroll-margin-top: 5rem;
+}
+
+.consulta-historial__lista {
+    display: grid;
+    gap: .875rem;
+}
+
+.consulta-historial__lista > li {
+    border: 1px solid var(--border-soft);
+    border-radius: .75rem;
+    background: var(--bg-card);
+}
+
+.consulta-historial__lista .record-pill {
+    flex-shrink: 0;
+}
+
+.consulta-cita__firma {
+    max-height: 5rem;
+}
+
+@media (max-width: 575.98px) {
+    .consulta-cita {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .consulta-cita__encabezado--estado {
+        border-start-end-radius: .875rem;
+    }
+
+    .consulta-cita__nota {
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--border-soft);
+    }
+}
+
+.record-form__titulo--flotante {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem 1rem;
+    margin-bottom: 1rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--bg-main);
+}
+
+.record-form__titulo--flotante h1 {
+    overflow-wrap: anywhere;
+}
+
+.record-form__titulo--flotante .record-avatar--large {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+}
+
+.record-form__titulo--flotante .record-form__actions {
+    margin-top: 0;
 }

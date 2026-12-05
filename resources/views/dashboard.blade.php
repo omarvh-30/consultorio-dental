@@ -14,6 +14,7 @@
         ['Ortodoncias activas', $ortodonciaActiva, null, 'ortodoncia'],
         ['Prótesis activas', $protesisActiva, 'fa-teeth-open', 'protesis'],
         ['Limpiezas activas', $limpiezasActivas, 'fa-spray-can-sparkles', 'limpieza'],
+        ['Pacientes con guarda', $pacientesConGuarda, null, 'guarda'],
     ];
 @endphp
 
@@ -69,6 +70,8 @@
                 <span class="clinic-dashboard__icon" aria-hidden="true">
                     @if ($tono === 'ortodoncia')
                         <x-ortodoncia-icon class="bg-transparent border-0 p-0"/>
+                    @elseif ($tono === 'guarda')
+                        <x-guarda-icon />
                     @else
                         <i class="fa-solid {{ $icono }}"></i>
                     @endif

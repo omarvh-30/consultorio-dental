@@ -124,7 +124,7 @@
                                             <i class="bi bi-folder2-open" aria-hidden="true"></i> Atender consulta
                                         </a>
                                     @elseif ($cita->estado === 'atendida')
-                                        <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}#consulta-nota"
+                                        <a href="{{ \App\Support\ConsultaAgenda::odontograma($cita, ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}#{{ $cita->evolucion_exists ? 'consulta-nota-registrada' : 'consulta-nota' }}"
                                            class="btn btn-sm {{ $cita->evolucion_exists ? 'btn-outline-primary' : 'btn-primary' }}">
                                             <i class="bi bi-file-medical" aria-hidden="true"></i>
                                             {{ $cita->evolucion_exists ? 'Ver nota clínica' : 'Registrar nota' }}
@@ -142,7 +142,7 @@
                                         </a>
                                     </li>
                                 @endunless
-                                @if ($cita->estado !== 'atendida')
+                                @if ($cita->estado === 'programada')
                                     <li>
                                         <a href="{{ route('citas.edit', $cita) }}" class="dropdown-item">
                                             <i class="bi bi-pencil" aria-hidden="true"></i> Editar cita

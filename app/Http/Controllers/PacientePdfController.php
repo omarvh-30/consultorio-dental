@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cita;
 use App\Models\Paciente;
 use App\Models\HistoriaOdontologica;
 use App\Models\TreatmentPlan;
@@ -10,6 +11,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Spatie\Browsershot\Browsershot;
 use App\Models\Protesis;
 use App\Models\Limpieza;
+use Illuminate\Support\Str;
 
 class PacientePdfController extends Controller
 {
@@ -23,6 +25,19 @@ class PacientePdfController extends Controller
         }
 
         return $pdf->download($nombre);
+    }
+
+    public function cita(Cita $cita)
+    {
+        $cita->load('paciente', 'evolucion.firma');
+        abort_unless($cita->tienePdfClinico(), 404);
+
+        $cita->loadCount(array_keys(Cita::SEGUIMIENTOS));
+        $pdf = Pdf::loadView('pacientes.pdf.cita', ['cita' => $cita, 'fecha' => now()])
+            ->setPaper('a4', 'portrait');
+        $paciente = Str::slug($cita->paciente->nombre) ?: 'paciente';
+
+        return $this->renderPdf($pdf, "cita-{$cita->id}-{$paciente}.pdf");
     }
 
     /* =========================================================

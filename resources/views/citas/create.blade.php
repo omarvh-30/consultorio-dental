@@ -6,7 +6,7 @@
                         ? route('pacientes.show', $pacienteSeleccionado)
                         : ($contextoAgenda ? \App\Support\ConsultaAgenda::regreso($contextoAgenda) : route('citas.index'))"
                    back-label="Volver"
-                   :action="route('citas.store')" submit-label="Guardar cita">
+                   :action="route('citas.store')" submit-label="Guardar cita" sticky-actions>
         @include('citas.partials.contexto-agenda')
         @include('citas.form')
     </x-record-form>

@@ -45,6 +45,7 @@ class DashboardController extends Controller
             'totalPacientes' => Paciente::count(),
             'ortodonciaActiva' => Ortodoncia::where('estado', 'activo')->count(),
             'protesisActiva' => Protesis::activa()->count(),
+            'pacientesConGuarda' => Paciente::where('es_guardas', true)->count(),
             'limpiezasActivas' => Limpieza::where('estado', 'activa')->count(),
         ]);
     }

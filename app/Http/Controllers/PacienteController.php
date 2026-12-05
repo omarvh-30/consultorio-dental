@@ -213,7 +213,7 @@ public function odontograma(Request $request, Paciente $paciente)
     }
 
     $citasRecientes = $paciente->citas()->with('evolucion')->withCount(array_keys(Cita::SEGUIMIENTOS))
-        ->latest('fecha_hora')->limit(8)->get();
+        ->latest('fecha_hora')->latest('id')->limit(5)->get();
 
     // ===== LO QUE YA TENÍAS =====
     $odontograma = $paciente->odontograma->keyBy('diente');

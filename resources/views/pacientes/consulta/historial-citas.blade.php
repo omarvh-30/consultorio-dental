@@ -1,12 +1,15 @@
-<section class="record-panel" aria-labelledby="paciente-historial-citas">
-    <h2 id="paciente-historial-citas">
-        <i class="bi bi-calendar-check" aria-hidden="true"></i> Historial de citas
-    </h2>
+<section class="consulta-historial"
+         aria-labelledby="{{ ($historialEnModal ?? false) ? 'consulta-historial-titulo' : 'paciente-historial-citas' }}">
+    @unless ($historialEnModal ?? false)
+        <h2 class="h5 mb-3" id="paciente-historial-citas">
+            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i> Citas del paciente
+        </h2>
+    @endunless
 
     @if ($citasHistorial->isEmpty())
         <p class="record-panel__body text-muted">Este paciente aún no tiene citas registradas.</p>
     @else
-        <ol class="record-history" role="list">
+        <ol class="record-history consulta-historial__lista" role="list">
             @foreach ($citasHistorial as $cita)
                 <li>
                     <div class="record-history__heading">
@@ -20,10 +23,20 @@
                                 {{ $cita->fecha_hora->format('d/m/Y H:i') }}
                             </time>
                         </div>
-                        <x-appointment-status :status="$cita->estado" />
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <x-appointment-status :status="$cita->estado" />
+                            @if ($cita->tienePdfClinico())
+                                @include('pacientes.partials.menu-pdf-tratamiento', [
+                                    'etiquetaPdf' => 'PDF de la cita',
+                                    'urlPdf' => route('citas.pdf', $cita),
+                                ])
+                            @endif
+                        </div>
                     </div>
 
-                    @if ($cita->evolucion)
+                    @if ($cita->estado === 'cancelada')
+                        <p class="record-identity__caption mt-2 mb-0">Se canceló la cita.</p>
+                    @elseif ($cita->evolucion)
                         <dl class="record-facts record-facts--notes">
                             @include('citas.datos-evolucion', ['evolucion' => $cita->evolucion])
                         </dl>
