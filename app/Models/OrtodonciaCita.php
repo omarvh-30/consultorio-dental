@@ -15,7 +15,13 @@ class OrtodonciaCita extends Model
         'ortodoncia_id',
         'arco_superior',
         'arco_inferior',
+        'fecha',
+        'pago',
+        'firma',
+        'operacion',
     ];
+
+    protected $casts = ['fecha' => 'date', 'pago' => 'decimal:2'];
 
     /* ======================
         RELACIONES

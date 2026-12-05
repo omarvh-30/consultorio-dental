@@ -11,7 +11,7 @@
     $indicadores = [
         ['Pacientes registrados', $totalPacientes, 'fa-users', 'principal'],
         ['Citas de hoy', $citasHoy->count(), 'fa-calendar-day', 'principal'],
-        ['Ortodoncias activas', $ortodonciaActiva, 'fa-tooth', 'ortodoncia'],
+        ['Ortodoncias activas', $ortodonciaActiva, null, 'ortodoncia'],
         ['Prótesis activas', $protesisActiva, 'fa-teeth-open', 'protesis'],
         ['Limpiezas activas', $limpiezasActivas, 'fa-spray-can-sparkles', 'limpieza'],
     ];
@@ -26,7 +26,7 @@
                     {{ ucfirst($hoy->locale('es')->isoFormat('dddd D [de] MMMM [de] YYYY')) }}
                 </time>
             </p>
-            <h1>Panel clínico</h1>
+            <h1>Panel Clínico OrthoCare</h1>
 
             <div class="clinic-dashboard__hero-actions d-flex flex-wrap gap-2">
                 <a href="{{ route('citas.create') }}" class="btn btn-primary">
@@ -67,7 +67,11 @@
         @foreach ($indicadores as [$etiqueta, $valor, $icono, $tono])
             <div class="clinic-dashboard__metric clinic-dashboard__tone--{{ $tono }}">
                 <span class="clinic-dashboard__icon" aria-hidden="true">
-                    <i class="fa-solid {{ $icono }}"></i>
+                    @if ($tono === 'ortodoncia')
+                        <x-ortodoncia-icon class="bg-transparent border-0 p-0"/>
+                    @else
+                        <i class="fa-solid {{ $icono }}"></i>
+                    @endif
                 </span>
                 <dt>{{ $etiqueta }}</dt>
                 <dd>{{ number_format($valor) }}</dd>

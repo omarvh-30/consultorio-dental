@@ -57,22 +57,26 @@
             <input type="hidden" name="es_ortodoncia" value="0">
             <input id="es_ortodoncia" name="es_ortodoncia" type="checkbox" value="1" class="form-check-input"
                    @checked(old('es_ortodoncia', $paciente->es_ortodoncia ?? false))>
-            <label for="es_ortodoncia" class="form-check-label">Ortodoncia</label>
+            <label for="es_ortodoncia" class="form-check-label">
+                <x-ortodoncia-icon class="me-1 text-black bg-transparent border-0 p-0" /> Ortodoncia
+            </label>
         </div>
 
         <div class="form-check form-switch mb-0">
             <input type="hidden" name="es_protesis" value="0">
             <input id="es_protesis" name="es_protesis" type="checkbox" value="1" class="form-check-input"
                    @checked(old('es_protesis', $paciente->es_protesis ?? false))>
-            <label for="es_protesis" class="form-check-label">Prótesis</label>
+            <label for="es_protesis" class="form-check-label">
+                <i class="me-1 fa-solid fa-teeth-open" aria-hidden="true"></i> Prótesis
+            </label>
         </div>
 
         <div class="form-check form-switch mb-0">
             <input type="hidden" name="es_guardas" value="0">
             <input id="es_guardas" name="es_guardas" type="checkbox" value="1" class="form-check-input"
                    @checked(old('es_guardas', $paciente->es_guardas ?? false))>
-            <label for="es_guardas" class="form-check-label guarda-tono">
-                <x-guarda-icon class="me-1" /> Guardas gnatológicas
+            <label for="es_guardas" class="form-check-label">
+                <x-guarda-icon class="me-1 text-black" /> Guardas gnatológicas
             </label>
         </div>
     </div>

@@ -56,8 +56,13 @@ class Paciente extends Model
 
     public function ortodoncia()
     {
-        return $this->hasOne(Ortodoncia::class);
+        return $this->hasOne(Ortodoncia::class)->latestOfMany();
     }
+    public function ortodoncias()
+    {
+        return $this->hasMany(Ortodoncia::class);
+    }
+
     public function protesis()
     {
         return $this->hasMany(Protesis::class);

@@ -258,6 +258,9 @@ public function odontograma(Paciente $paciente)
 
 
     $paciente->load([
+        'ortodoncias' => fn ($query) => $query->latest('id')->withSum('citas', 'pago'),
+        'ortodoncias.abonos' => fn ($query) => $query->latest('id'),
+        'ortodoncias.citas' => fn ($query) => $query->orderByRaw('COALESCE(fecha, created_at) DESC')->latest('id'),
         'guardas' => fn ($query) => $query->latest('fecha_inicio')->latest('id'),
         'guardas.seguimientos' => fn ($query) => $query->latest('fecha')->latest('id'),
     ]);

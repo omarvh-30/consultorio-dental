@@ -53,10 +53,19 @@ p {
 
 /* ===== FIRMA ===== */
 .firma-img {
-    max-width: 180px;
-    max-height: 75px;
-    border: 1px solid #ccc;
-    padding: 3px;
+    max-width: 96px;
+    max-height: 38px;
+    vertical-align: middle;
+}
+.firma-cita {
+    text-align: right;
+    padding-right: 6px;
+}
+.resumen-pagos th, .resumen-pagos td {
+    width: 25%;
+}
+tr {
+    page-break-inside: avoid;
 }
 
 
@@ -194,6 +203,51 @@ p {
 
 <hr>
 
+@php
+    $cierreArcos = $ortodoncia->fechaCierreArcos();
+    $saldo = $ortodoncia->saldoInicial();
+@endphp
+
+<div class="section">
+    <h3>Pagos de ortodoncia</h3>
+    <table class="resumen-pagos">
+        <thead>
+            <tr>
+                <th>Costo inicial de brackets</th>
+                <th>Abonado al pago inicial</th>
+                <th>Saldo inicial pendiente</th>
+                <th>Cobrado en revisiones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ $ortodoncia->costo_inicial === null ? 'Sin definir' : '$'.number_format($ortodoncia->costo_inicial, 2) }}</td>
+                <td>${{ number_format((string) $ortodoncia->aplicado(), 2) }}</td>
+                <td>{{ $saldo === null ? 'Sin calcular' : '$'.number_format((string) $saldo, 2) }}</td>
+                <td>${{ number_format($ortodoncia->citas_sum_pago ?? 0, 2) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    @if ($ortodoncia->abonos->isNotEmpty())
+        <h3>Abonos al pago inicial</h3>
+        <table>
+            <thead>
+                <tr><th>Fecha</th><th>Importe</th></tr>
+            </thead>
+            <tbody>
+                @foreach ($ortodoncia->abonos as $abono)
+                    <tr>
+                        <td>{{ $abono->created_at->format('d/m/Y') }}</td>
+                        <td>${{ number_format($abono->importe, 2) }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
+</div>
+
+<hr>
+
 <!-- ===== TIMELINE ===== -->
 <div class="timeline-premium">
 
@@ -227,7 +281,7 @@ p {
 
 {{-- 4. Seguimiento --}}
 @if($ortodoncia->fecha_colocacion)
-<div class="timeline-card {{ $ortodoncia->fecha_retiro ? 'completed' : 'progress' }}">
+<div class="timeline-card {{ $cierreArcos ? 'completed' : 'progress' }}">
     <div class="timeline-title">4. Seguimiento clínico (arcos)</div>
     <div class="timeline-desc">{{ $ortodoncia->citas->count() }} citas registradas</div>
 
@@ -238,22 +292,32 @@ p {
                 <th>Fecha</th>
                 <th>Arco Sup.</th>
                 <th>Arco Inf.</th>
+                <th>Cobro de la cita</th>
+                <th>Firma del paciente</th>
             </tr>
         </thead>
         <tbody>
             @foreach($ortodoncia->citas as $cita)
             <tr>
-                <td>{{ $cita->created_at->format('d/m/Y') }}</td>
+                <td>{{ ($cita->fecha ?? $cita->created_at)->format('d/m/Y') }}</td>
                 <td>{{ $cita->arco_superior ?? '—' }}</td>
                 <td>{{ $cita->arco_inferior ?? '—' }}</td>
+                <td>{{ $cita->pago === null ? 'Sin registro' : '$'.number_format($cita->pago, 2) }}</td>
+                <td class="firma-cita">
+                    @if ($cita->firma)
+                        <img class="firma-img" src="{{ $cita->firma }}" alt="Firma del paciente">
+                    @else
+                        Sin registro
+                    @endif
+                </td>
             </tr>
             @endforeach
         </tbody>
     </table>
     @endif
 
-    <div class="timeline-status" style="color:{{ $ortodoncia->fecha_retiro ? '#198754' : '#fd7e14' }}">
-        {{ $ortodoncia->fecha_retiro ? 'Completado' : 'En progreso' }}
+    <div class="timeline-status" style="color:{{ $cierreArcos ? '#198754' : '#fd7e14' }}">
+        {{ $cierreArcos ? 'Finalizado el '.$cierreArcos->format('d/m/Y') : 'En progreso' }}
     </div>
 </div>
 @endif

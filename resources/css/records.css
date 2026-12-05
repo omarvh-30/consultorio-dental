@@ -6,7 +6,8 @@
     --guarda-acento: #cfadff;
 }
 
-.guarda-icon {
+.guarda-icon,
+.ortodoncia-icon {
     display: inline-block;
     vertical-align: -.12em;
 }

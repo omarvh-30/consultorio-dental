@@ -123,7 +123,11 @@ class PacientePdfController extends Controller
      ========================================================= */
     public function timelinePdf(Ortodoncia $ortodoncia)
     {
-        $ortodoncia->load(['paciente', 'citas']);
+        $ortodoncia->load([
+            'paciente',
+            'abonos' => fn ($query) => $query->oldest('id'),
+            'citas' => fn ($query) => $query->orderByRaw('COALESCE(fecha, created_at)')->oldest('id'),
+        ])->loadSum('citas', 'pago');
 
         $pdf = Pdf::loadView('pacientes.pdf.ortodoncia-timeline', [
             'ortodoncia' => $ortodoncia

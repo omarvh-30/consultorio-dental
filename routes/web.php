@@ -101,6 +101,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/ortodoncia/cita/guardar', [OrtodonciaController::class, 'guardarCita'])
         ->name('ortodoncia.cita.guardar');
 
+    Route::post('/ortodoncia/{ortodoncia}/abonos', [OrtodonciaController::class, 'abonar'])
+        ->name('ortodoncia.abonar');
+
     Route::post('/ortodoncia/marcar-paso', [OrtodonciaController::class, 'marcarPaso'])
         ->name('ortodoncia.marcarPaso');
 
