@@ -55,7 +55,7 @@ test('los indicadores del panel cuentan los tratamientos activos y los pacientes
         ->assertViewHas('protesisActiva', 1)
         ->assertViewHas('limpiezasActivas', 1)
         ->assertViewHas('pacientesConGuarda', 1)
-        ->assertSeeText('Pacientes con guarda')
+        ->assertSeeText('Pacientes con aparatos ortopédicos')
         ->assertSee('Sin citas próximas programadas.')
         ->assertSee('Hoy no hay citas registradas.')
         ->assertSee('Todo al día por hoy.');

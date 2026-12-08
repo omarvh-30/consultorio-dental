@@ -28,7 +28,15 @@ return [
     |
     */
 
+    'imagenes_clinicas' => env('CLINICAL_IMAGES_DISK'),
+
     'disks' => [
+
+        'imagenes_local' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/imagenes-clinicas'),
+            'throw' => true,
+        ],
 
         'local' => [
             'driver' => 'local',

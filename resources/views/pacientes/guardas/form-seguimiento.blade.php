@@ -35,7 +35,7 @@
         </div>
 
         @unless ($guarda->entregadoYLiquidado())
-            <p class="small text-muted mt-3 mb-0">Las revisiones se habilitan al entregar y liquidar el guarda.</p>
+            <p class="small text-muted mt-3 mb-0">Las revisiones se habilitan al entregar y liquidar el aparato.</p>
         @endunless
         <div class="record-form__actions">
             <button type="submit" class="btn btn-primary">Continuar</button>

@@ -47,7 +47,7 @@
                 @endif
                 @if ($mostrarGuardas)
                     <li class="d-inline-flex align-items-center gap-1">
-                        <x-guarda-icon class="guarda-tono" /> Guardas gnatológicas
+                        <x-guarda-icon class="guarda-tono" /> Aparatos ortopédicos
                     </li>
                 @endif
             </ul>
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <ul id="tratamientos-odontograma" class="nav nav-tabs tabs-premium clinical-tabs border-0" aria-label="Secciones del expediente dental">
 
 <li class="nav-item">
-<button class="nav-link active" data-bs-toggle="tab" data-bs-target="#historia">
+<button class="nav-link {{ $galeriaClinica ? '' : 'active' }}" data-bs-toggle="tab" data-bs-target="#historia">
 <i class="fa-solid fa-clock-rotate-left me-1"></i>
 Historia Odontológica
 </button>
@@ -198,7 +198,7 @@ Planes Anteriores
 @if ($mostrarGuardas)
     <li class="nav-item">
         <button class="nav-link" id="guardas-tab" data-bs-toggle="tab" data-bs-target="#guardas">
-            <x-guarda-icon class="me-1 bg-transparent border-0 p-0" /> Guardas
+            <x-guarda-icon class="me-1 bg-transparent border-0 p-0" /> Aparatos ortopédicos
         </button>
     </li>
 @endif
@@ -210,12 +210,44 @@ Planes Anteriores
     </button>
 </li>
 
+<li class="nav-item">
+    <a id="imagenes-tab" class="nav-link {{ $galeriaClinica ? 'active' : '' }}"
+       href="{{ route('pacientes.odontograma', ['paciente' => $paciente, 'tab' => 'imagenes', 'cita' => $citaConsulta?->id]) }}"
+       data-bs-toggle="tab" data-bs-target="#imagenes" data-abrir-galeria>
+        <i class="bi bi-images me-1" aria-hidden="true"></i> Imágenes clínicas
+    </a>
+</li>
+
 </ul>
 
 <div class="tab-content tab-content-premium p-2 p-sm-3">
 
+<div id="imagenes" class="tab-pane fade {{ $galeriaClinica ? 'show active' : '' }}" role="tabpanel" aria-labelledby="imagenes-tab"
+     data-galeria-clinica data-galeria-url="{{ route('pacientes.odontograma', ['paciente' => $paciente, 'tab' => 'imagenes', 'cita' => $citaConsulta?->id]) }}">
+    <p class="alert alert-danger" data-error-galeria role="alert" hidden></p>
+    <div data-contenido-galeria>
+        @if ($galeriaClinica)
+            @include('pacientes.imagenes.index', $datosGaleria)
+        @endif
+    </div>
+    <div class="modal fade" id="vistaImagenClinica" tabindex="-1" aria-labelledby="vista-imagen-titulo">
+        <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-sm-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="vista-imagen-titulo">Imagen clínica</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center bg-body-secondary">
+                    <p data-estado-vista role="status" class="mb-0"></p>
+                    <img class="img-fluid" style="max-height: 78vh" alt="" hidden>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- ========= TAB 1 : HISTORIA PREMIUM ========= --}}
-<div class="tab-pane fade show active" id="historia">
+<div class="tab-pane fade {{ $galeriaClinica ? '' : 'show active' }}" id="historia">
 
 {{-- 🔹 RESUMEN SUPERIOR --}}
 <div class="row g-3 mb-3">
@@ -597,6 +629,8 @@ $avance = $totalItems > 0
 
         @endif
 
+
+        @include('pacientes.imagenes.acceso', ['claveImagen' => 'planes', 'registroImagen' => $plan])
 
         {{-- 🔴 BOTÓN PDF PLAN --}}
         <div class="dropdown">
@@ -1232,6 +1266,7 @@ Guardar Pago
                     {{ strtoupper(str_replace('_',' ', $p->estatus)) }}
                 </span>
 
+                @include('pacientes.imagenes.acceso', ['claveImagen' => 'planes', 'registroImagen' => $p])
                 <a target="_blank"
                    href="{{ route('pacientes.plan.pdf', $paciente->id) }}?plan={{ $p->id }}"
                    class="btn btn-sm btn-outline-danger">

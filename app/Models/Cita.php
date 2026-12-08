@@ -10,7 +10,7 @@ class Cita extends Model
         'ortodoncia' => 'Ortodoncia',
         'protesis' => 'Prótesis',
         'limpiezas' => 'Limpiezas',
-        'guardas' => 'Guardas',
+        'guardas' => 'Aparatos ortopédicos',
     ];
 
     public function ortodoncia()

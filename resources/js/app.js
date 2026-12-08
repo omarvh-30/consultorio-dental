@@ -2,6 +2,7 @@ import './bootstrap';
 import './odontograma.js';
 import './date-picker';
 import './live-search';
+import './imagenes-clinicas';
 import { createSignaturePad } from './signature-pad';
 
 import Alpine from 'alpinejs';

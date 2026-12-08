@@ -14,7 +14,7 @@ document.querySelectorAll('[data-guarda-seguimiento]').forEach((modal) => {
     const actualizarImporte = () => {
         const tipo = form.elements.tipo.value;
         const esRevision = tipo === 'revision';
-        importe.labels[0].textContent = esRevision ? 'Cobro de la revisión' : 'Abono al guarda';
+        importe.labels[0].textContent = esRevision ? 'Cobro de la revisión' : 'Abono al aparato';
         importe.min = esRevision || tipo === 'abono' ? '0.01' : '0';
         importe.max = esRevision ? '99999999.99' : form.dataset.saldo;
     };

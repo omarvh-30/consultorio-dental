@@ -5,7 +5,7 @@
         $acciones[$etapa] = \App\Models\GuardaSeguimiento::ETAPAS[$etapa];
     }
     if (!$guarda->fecha_termino && $guarda->saldo()->isPositive()) {
-        $acciones['abono'] = 'Abono al guarda';
+        $acciones['abono'] = 'Abono al aparato';
     }
     if ($guarda->entregadoYLiquidado()) {
         $acciones['revision'] = 'Revisión';
@@ -20,7 +20,7 @@
             <div class="modal-header bg-warning bg-opacity-25">
                 <h2 id="titulo-seguimiento-guarda-{{ $guarda->id }}" class="modal-title fs-5">
                     <i class="fa-solid fa-clock-rotate-left me-1" aria-hidden="true"></i>
-                    Seguimiento del guarda #{{ $guarda->id }}
+                    Seguimiento · {{ $guarda->nombre_aparato }}
                 </h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
@@ -48,7 +48,7 @@
                     @endif
 
                     <section class="{{ $acciones ? 'col-md-7' : 'col-12' }}" aria-labelledby="historial-guarda-{{ $guarda->id }}">
-                        <h3 class="h6 fw-semibold mb-3" id="historial-guarda-{{ $guarda->id }}">Historial del guarda</h3>
+                        <h3 class="h6 fw-semibold mb-3" id="historial-guarda-{{ $guarda->id }}">Historial del aparato</h3>
                         <p class="small text-muted mb-2">
                             <strong>Cobrado en revisiones:</strong> ${{ number_format($guarda->cobradoEnRevisiones()->toFloat(), 2) }}
                         </p>
@@ -63,7 +63,7 @@
                                             </time>
                                         </div>
                                         <span class="record-pill {{ $paso->tipo === 'revision' ? 'record-pill--warning' : 'record-pill--primary' }}">
-                                            {{ $paso->tipo === 'revision' ? 'Cobro de revisión' : 'Abono al guarda' }} · ${{ number_format((float) $paso->importe, 2) }}
+                                            {{ $paso->tipo === 'revision' ? 'Cobro de revisión' : 'Abono al aparato' }} · ${{ number_format((float) $paso->importe, 2) }}
                                         </span>
                                     </div>
                                     @if ($paso->fecha_programada)

@@ -12,7 +12,7 @@
         </span>
     @endif
     @if ($patient->es_guardas)
-        <span class="record-pill record-pill--guarda d-inline-flex align-items-center"><x-guarda-icon /> Guardas</span>
+        <span class="record-pill record-pill--guarda d-inline-flex align-items-center"><x-guarda-icon /> Aparatos ortopédicos</span>
     @endif
     @if (!$patient->es_ortodoncia && !$patient->es_protesis && !$patient->es_guardas)
         <span class="record-pill">Consulta general</span>

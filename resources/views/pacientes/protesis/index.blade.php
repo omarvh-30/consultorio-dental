@@ -129,6 +129,7 @@
                             Seguimiento
                         </button>
 
+                        @include('pacientes.imagenes.acceso', ['claveImagen' => 'protesis', 'registroImagen' => $protesisActiva])
                         @include('pacientes.partials.menu-pdf-tratamiento', [
                             'etiquetaPdf' => 'Prótesis PDF',
                             'urlPdf' => route('protesis.timeline.pdf', $protesisActiva),
@@ -200,6 +201,7 @@
                             Seguimiento
                         </button>
 
+                        @include('pacientes.imagenes.acceso', ['claveImagen' => 'protesis', 'registroImagen' => $protesis])
                         @include('pacientes.partials.menu-pdf-tratamiento', [
                             'etiquetaPdf' => 'Prótesis PDF',
                             'urlPdf' => route('protesis.timeline.pdf', $protesis),

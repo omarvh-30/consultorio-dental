@@ -8,6 +8,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\OrtodonciaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuardaController;
+use App\Http\Controllers\ImagenClinicaController;
 use App\Http\Controllers\ProtesisController;
 use App\Http\Controllers\LimpiezaController;
 use App\Http\Controllers\LimpiezaSeguimientoController;
@@ -58,6 +59,13 @@ Route::middleware('auth')->group(function () {
     // Odontograma
     Route::get('pacientes/{paciente}/odontograma', [PacienteController::class, 'odontograma'])
         ->name('pacientes.odontograma');
+
+    Route::post('pacientes/{paciente}/imagenes', [ImagenClinicaController::class, 'store'])
+        ->name('imagenes-clinicas.store');
+    Route::get('pacientes/{paciente}/imagenes/{imagen}/{version}', [ImagenClinicaController::class, 'archivo'])
+        ->whereIn('version', ['miniatura', 'vista', 'original'])
+        ->name('imagenes-clinicas.archivo');
+
     
     Route::post('/plan-tratamiento/guardar',[PacienteController::class, 'guardarPlan'])
         ->name('plan.guardar');
@@ -142,6 +150,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/protesis/{protesis}/finalizar',[ProtesisController::class, 'finalizar'])
         ->name('protesis.finalizar');
+
 
     Route::post('/pacientes/{paciente}/guardas', [GuardaController::class, 'store'])->name('guardas.store');
     Route::get('/guardas/{guarda}', [GuardaController::class, 'show'])->name('guardas.show');

@@ -11,7 +11,9 @@ class Guarda extends Model
 {
     public const TIPOS = ['superior' => 'Superior', 'inferior' => 'Inferior', 'ambos' => 'Ambos'];
 
-    protected $fillable = ['tipo', 'fecha_inicio', 'costo_total', 'observaciones'];
+    public const SIN_ARCADA = 'no_aplica';
+
+    protected $fillable = ['nombre_aparato', 'tipo', 'fecha_inicio', 'costo_total', 'observaciones'];
 
     protected $casts = [
         'fecha_inicio' => 'date',
@@ -19,6 +21,11 @@ class Guarda extends Model
         'fecha_termino' => 'date',
         'costo_total' => 'decimal:2',
     ];
+
+    public function arcada(): ?string
+    {
+        return self::TIPOS[$this->tipo] ?? null;
+    }
 
     public function paciente(): BelongsTo
     {

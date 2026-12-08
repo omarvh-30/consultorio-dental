@@ -1,5 +1,6 @@
 @import './dashboard.css';
 @import './records.css';
+@import './imagenes-clinicas.css';
 
 @tailwind base;
 @tailwind components;

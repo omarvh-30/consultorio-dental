@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Cita;
 use App\Models\Paciente;
+use App\Models\ImagenClinica;
+use App\Support\ArchivosClinicos;
 use Illuminate\Http\Request;
 use App\Models\Odontograma;
 use App\Models\HistoriaOdontologica;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -29,7 +32,7 @@ class PacienteController extends Controller
             'general' => 'Consulta general',
             'ortodoncia' => 'Ortodoncia',
             'protesis' => 'Prótesis',
-            'guardas' => 'Guardas gnatológicas',
+            'guardas' => 'Aparatos ortopédicos',
         ];
         $filtros = array_filter($request->validate([
             'q' => ['nullable', 'string', 'max:255'],
@@ -177,7 +180,21 @@ class PacienteController extends Controller
      */
     public function destroy(Paciente $paciente)
     {
-        $paciente->delete();
+        $imagenes = DB::transaction(function () use ($paciente) {
+            $paciente = Paciente::query()->lockForUpdate()->findOrFail($paciente->id);
+            $imagenes = $paciente->imagenesClinicas()->get();
+            $paciente->delete();
+
+            return $imagenes;
+        });
+
+        foreach ($imagenes as $imagen) {
+            try {
+                ArchivosClinicos::borrar($imagen);
+            } catch (\Throwable $error) {
+                report($error);
+            }
+        }
 
         return redirect()->route('pacientes.index')
             ->with('success', 'Paciente eliminado correctamente');
@@ -210,6 +227,31 @@ public function odontograma(Request $request, Paciente $paciente)
         abort_unless(is_string($citaId) && ctype_digit($citaId) && (int) $citaId > 0, 404);
         $citaConsulta = $paciente->citas()->with('evolucion.firma')
             ->withCount(array_keys(Cita::SEGUIMIENTOS))->findOrFail((int) $citaId);
+    }
+
+    $galeriaClinica = $request->query('tab') === 'imagenes';
+    $datosGaleria = [];
+
+    if ($galeriaClinica) {
+        $tratamientosImagen = ImagenClinica::tratamientos($paciente);
+        $tratamientoImagen = $request->query('tratamiento');
+        $filtrosImagen = ImagenClinica::FILTROS + $tratamientosImagen;
+        abort_unless($tratamientoImagen === null || (is_string($tratamientoImagen) && isset($filtrosImagen[$tratamientoImagen])), 404);
+
+        $consultaImagenes = $paciente->imagenesClinicas()->with('vinculos');
+        match ($tratamientoImagen) {
+            'diente' => $consultaImagenes->whereNotNull('diente'),
+            'radiografias' => $consultaImagenes->where('tipo', 'radiografia'),
+            null => $consultaImagenes,
+            default => $consultaImagenes->whereHas('vinculos', fn ($vinculos) => $vinculos->where('tratamiento', $tratamientoImagen)),
+        };
+        $imagenesVisibles = $consultaImagenes->latest('fecha')->latest('id')->get();
+
+        $datosGaleria = compact('tratamientosImagen', 'filtrosImagen', 'tratamientoImagen', 'imagenesVisibles');
+        if ($request->boolean('_galeria')) {
+            return response()->view('pacientes.imagenes.index', $datosGaleria + compact('paciente', 'citaConsulta'))
+                ->header('Cache-Control', 'private, no-store');
+        }
     }
 
     $citasRecientes = $paciente->citas()->with('evolucion')->withCount(array_keys(Cita::SEGUIMIENTOS))
@@ -292,6 +334,8 @@ public function odontograma(Request $request, Paciente $paciente)
         'citaConsulta',
         'contextoConsulta',
         'citasRecientes',
+        'galeriaClinica',
+        'datosGaleria',
 
         'dientesPlan',
         'catalogo',

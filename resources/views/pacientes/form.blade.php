@@ -76,7 +76,7 @@
             <input id="es_guardas" name="es_guardas" type="checkbox" value="1" class="form-check-input"
                    @checked(old('es_guardas', $paciente->es_guardas ?? false))>
             <label for="es_guardas" class="form-check-label">
-                <x-guarda-icon class="me-1 text-black" /> Guardas gnatológicas
+                <x-guarda-icon class="me-1 text-black" /> Aparatos ortopédicos
             </label>
         </div>
     </div>

@@ -14,7 +14,7 @@
         ['Ortodoncias activas', $ortodonciaActiva, null, 'ortodoncia'],
         ['Prótesis activas', $protesisActiva, 'fa-teeth-open', 'protesis'],
         ['Limpiezas activas', $limpiezasActivas, 'fa-spray-can-sparkles', 'limpieza'],
-        ['Pacientes con guarda', $pacientesConGuarda, null, 'guarda'],
+        ['Pacientes con aparatos ortopédicos', $pacientesConGuarda, null, 'guarda'],
     ];
 @endphp
 

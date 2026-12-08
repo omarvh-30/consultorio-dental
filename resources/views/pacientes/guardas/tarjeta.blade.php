@@ -16,13 +16,16 @@
                 @if (!$finalizado)
                     <i class="fa-solid fa-circle-play me-1 text-success" aria-hidden="true"></i>
                 @endif
-                Guarda #{{ $guarda->id }} · {{ \App\Models\Guarda::TIPOS[$guarda->tipo] }}
+                {{ $guarda->nombre_aparato }}
                 @if ($finalizado)
                     <span class="badge bg-success ms-2">Finalizado</span>
                 @endif
             </h3>
 
             <div class="small text-muted">
+                @if ($guarda->arcada())
+                    <div><strong>Arcada:</strong> {{ $guarda->arcada() }}</div>
+                @endif
                 <div><strong>Inicio:</strong> {{ $guarda->fecha_inicio->format('d/m/Y') }}</div>
                 @if ($finalizado)
                     <div><strong>Fin:</strong> {{ $guarda->fecha_termino->format('d/m/Y') }}</div>
@@ -50,8 +53,9 @@
                     data-bs-toggle="modal" data-bs-target="#seguimiento-guarda-{{ $guarda->id }}">
                 <i class="fa-solid fa-clock-rotate-left me-1" aria-hidden="true"></i> Seguimiento
             </button>
+            @include('pacientes.imagenes.acceso', ['claveImagen' => 'guardas', 'registroImagen' => $guarda])
             @include('pacientes.partials.menu-pdf-tratamiento', [
-                'etiquetaPdf' => 'Guarda PDF',
+                'etiquetaPdf' => 'PDF del aparato',
                 'urlPdf' => route('guardas.pdf', $guarda),
             ])
             @unless ($finalizado)
@@ -74,10 +78,10 @@
                 @csrf
                 @method('PATCH')
                 <div class="modal-header">
-                    <h2 id="titulo-finalizar-guarda-{{ $guarda->id }}" class="modal-title fs-5">Finalizar guarda</h2>
+                    <h2 id="titulo-finalizar-guarda-{{ $guarda->id }}" class="modal-title fs-5">Finalizar aparato</h2>
                 </div>
                 <div class="modal-body">
-                    <p class="mb-0">El guarda está entregado y liquidado. Las revisiones se pueden seguir registrando desde su historial.</p>
+                    <p class="mb-0">El aparato está entregado y liquidado. Las revisiones se pueden seguir registrando desde su historial.</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>

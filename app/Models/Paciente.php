@@ -37,6 +37,16 @@ class Paciente extends Model
         'es_guardas',
     ];
 
+    public function imagenesClinicas()
+    {
+        return $this->hasMany(ImagenClinica::class);
+    }
+
+    public function planes()
+    {
+        return $this->hasMany(TreatmentPlan::class);
+    }
+
     public function citas()
     {
         return $this->hasMany(Cita::class);

@@ -29,7 +29,7 @@ test('la cita se consulta y documenta antes de marcarla como atendida, conservan
         ->assertSee('consulta-cita--programada', false)
         ->assertSee('consulta-cita__encabezado--estado', false)
         ->assertSee('consulta-historial__lista', false)
-        ->assertSeeTextInOrder(['Paciente ficticio para consulta', 'Guardas gnatológicas', 'Datos de la cita', 'Fecha y hora', 'Motivo', 'Consulta de prueba', 'Observaciones', 'Observación de la visita', 'Nota clínica'])
+        ->assertSeeTextInOrder(['Paciente ficticio para consulta', 'Aparatos ortopédicos', 'Datos de la cita', 'Fecha y hora', 'Motivo', 'Consulta de prueba', 'Observaciones', 'Observación de la visita', 'Nota clínica'])
         ->assertSeeText('Sin nota clínica')
         ->assertSee('modal-dialog-centered', false)
         ->assertSeeText('Marcar como atendida')->assertSeeText('Consulta de prueba')

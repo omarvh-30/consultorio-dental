@@ -44,6 +44,7 @@
                     data-bs-toggle="modal" data-bs-target="#seguimiento-ortodoncia-{{ $tratamiento->id }}">
                 <i class="fa-solid fa-clock-rotate-left me-1" aria-hidden="true"></i> Seguimiento
             </button>
+            @include('pacientes.imagenes.acceso', ['claveImagen' => 'ortodoncias', 'registroImagen' => $tratamiento])
             @include('pacientes.partials.menu-pdf-tratamiento', [
                 'etiquetaPdf' => 'Ortodoncia PDF',
                 'urlPdf' => route('ortodoncia.timeline.pdf', $tratamiento),

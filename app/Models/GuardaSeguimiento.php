@@ -11,7 +11,7 @@ class GuardaSeguimiento extends Model
         'entrega' => 'Entrega',
     ];
 
-    public const REGISTRABLES = self::ETAPAS + ['abono' => 'Abono al guarda', 'revision' => 'Revisión'];
+    public const REGISTRABLES = self::ETAPAS + ['abono' => 'Abono al aparato', 'revision' => 'Revisión'];
 
     public const TIPOS = self::REGISTRABLES + ['fabricacion' => 'Fabricación'];
 

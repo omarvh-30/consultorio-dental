@@ -22,27 +22,35 @@ class GuardaController extends Controller
     public function store(Request $request, Paciente $paciente): RedirectResponse
     {
         $datos = $request->validateWithBag('nuevaGuarda', [
-            'tipo' => ['required', Rule::in(array_keys(Guarda::TIPOS))],
+            'nombre_aparato' => ['required', 'string', 'max:100'],
+            'tipo' => ['nullable', Rule::in(array_keys(Guarda::TIPOS))],
             'fecha_inicio' => 'required|date_format:Y-m-d',
             'costo_total' => 'required|'.self::IMPORTE,
             'observaciones' => 'nullable|string|max:4000',
-        ]);
+        ], [], ['nombre_aparato' => 'tipo de aparato']);
 
         $guarda = DB::transaction(function () use ($paciente, $datos) {
             $paciente = Paciente::query()->lockForUpdate()->findOrFail($paciente->id);
 
-            if ($paciente->guardas()->whereNull('fecha_termino')->exists()) {
-                throw ValidationException::withMessages([
-                    'guarda_activo' => 'Finaliza el guarda en proceso antes de crear otro.',
-                ])->errorBag('nuevaGuarda');
+            $anterior = $paciente->guardas()->whereNull('fecha_termino')->lockForUpdate()->first();
+            if ($anterior) {
+                if (!$anterior->entregadoYLiquidado()) {
+                    throw ValidationException::withMessages([
+                        'guarda_activo' => 'Entrega y liquida el aparato actual antes de registrar otro.',
+                    ])->errorBag('nuevaGuarda');
+                }
+
+                $anterior->forceFill(['fecha_termino' => today()])->save();
             }
+
+            $datos['tipo'] ??= Guarda::SIN_ARCADA;
 
             $paciente->forceFill(['es_guardas' => true])->save();
 
             return $paciente->guardas()->create($datos);
         });
 
-        return $this->expediente($guarda)->with('success', 'Guarda registrado.');
+        return $this->expediente($guarda)->with('success', 'Aparato registrado.');
     }
 
     public function show(Guarda $guarda): RedirectResponse
@@ -80,7 +88,7 @@ class GuardaController extends Controller
             $tipo = $datos['tipo'];
 
             if ($datos['fecha'] < $guarda->fecha_inicio->toDateString()) {
-                throw ValidationException::withMessages(['fecha' => 'La fecha debe ser posterior o igual al inicio del guarda.']);
+                throw ValidationException::withMessages(['fecha' => 'La fecha debe ser posterior o igual al inicio del aparato.']);
             }
 
             if ($tipo === 'revision') {
@@ -97,7 +105,7 @@ class GuardaController extends Controller
                 $guarda->forceFill(['proxima_revision' => null])->save();
             } else {
                 if ($guarda->fecha_termino || ($tipo !== 'abono' && $tipo !== $guarda->siguienteEtapa())) {
-                    throw ValidationException::withMessages(['tipo' => 'El paso no está disponible para este guarda.']);
+                    throw ValidationException::withMessages(['tipo' => 'El paso no está disponible para este aparato.']);
                 }
 
                 if ($guarda->saldo()->isLessThan($datos['importe']) || ($tipo === 'abono' && $datos['importe'] <= 0)) {
@@ -125,7 +133,7 @@ class GuardaController extends Controller
             $guarda = Guarda::query()->lockForUpdate()->findOrFail($guarda->id);
 
             if (! $guarda->entregadoYLiquidado()) {
-                throw ValidationException::withMessages(['cierre' => 'Para finalizar, registra la entrega y liquida el saldo del guarda.']);
+                throw ValidationException::withMessages(['cierre' => 'Para finalizar, registra la entrega y liquida el saldo del aparato.']);
             }
 
             if (! $guarda->fecha_termino) {
@@ -133,7 +141,7 @@ class GuardaController extends Controller
             }
         });
 
-        return $this->expediente($guarda)->with('success', 'Guarda finalizado.');
+        return $this->expediente($guarda)->with('success', 'Aparato finalizado.');
     }
 
     public function pdf(Request $request, Guarda $guarda)
@@ -141,7 +149,7 @@ class GuardaController extends Controller
         $guarda->load(['paciente', 'seguimientos' => fn ($query) => $query->oldest('fecha')->oldest('id')]);
 
         $nombre = Str::slug($guarda->paciente->nombre) ?: $guarda->paciente_id;
-        $archivo = "guarda-{$nombre}.pdf";
+        $archivo = "aparato-{$nombre}-{$guarda->id}.pdf";
 
         $pdf = Pdf::loadView('pacientes.pdf.guarda-timeline', ['guarda' => $guarda, 'fecha' => now()])
             ->setPaper('a4', 'portrait');
