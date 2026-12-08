@@ -857,7 +857,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             document.getElementById('firmaSeguimiento').value =
                 signaturePadSeguimiento.toDataURL('image/png');
-            document.getElementById('formSeguimientoLimpieza').submit();
+            document.getElementById('formSeguimientoLimpieza').requestSubmit();
         });
     }
 

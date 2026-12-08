@@ -208,7 +208,7 @@ class PacienteController extends Controller
         // Cargar citas + evolución
         $paciente->load([
             'citas' => function ($q) {
-                $q->latest('fecha_hora')->withCount(array_keys(Cita::SEGUIMIENTOS));
+                $q->latest('fecha_hora')->latest('id')->withCount(array_keys(Cita::SEGUIMIENTOS));
             },
             'citas.evolucion'
         ]);

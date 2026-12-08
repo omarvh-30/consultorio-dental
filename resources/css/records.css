@@ -614,16 +614,89 @@
 .consulta-historial__lista {
     display: grid;
     gap: .875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.consulta-historial__lista > li {
+.record-panel > .consulta-historial__lista {
+    padding: clamp(.75rem, 2.5vw, 1.25rem);
+}
+
+.consulta-historial__cita {
+    min-width: 0;
+    overflow: hidden;
     border: 1px solid var(--border-soft);
     border-radius: .75rem;
     background: var(--bg-card);
 }
 
-.consulta-historial__lista .record-pill {
-    flex-shrink: 0;
+.consulta-historial__encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem .85rem;
+    padding: .85rem 1rem;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.consulta-historial__icono {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.25rem;
+    height: 2.25rem;
+    border-radius: .55rem;
+    background: var(--bg-card);
+    color: var(--record-primary);
+}
+
+.consulta-historial__motivo {
+    flex: 1 1 9rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.consulta-historial__contenido {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.consulta-historial__contenido .record-facts {
+    gap: .65rem;
+    padding: 0;
+}
+
+.consulta-historial__nota {
+    padding: .875rem;
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: .625rem;
+}
+
+.consulta-historial__nota dd {
+    white-space: pre-wrap;
+}
+
+.consulta-historial__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--border-soft);
+}
+
+.consulta-historial__acciones > a {
+    margin-inline-start: auto;
+}
+
+@media (min-width: 768px) {
+    .consulta-historial__contenido {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: start;
+    }
 }
 
 .consulta-cita__firma {
@@ -672,4 +745,27 @@
 
 .record-form__titulo--flotante .record-form__actions {
     margin-top: 0;
+}
+
+.historial-paciente-datos h3 {
+    margin: 0;
+    padding: 1rem 1rem 0;
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+.historial-paciente-datos > div + div {
+    border-top: 1px solid var(--border-soft);
+}
+
+@media (min-width: 992px) {
+    .historial-paciente-datos {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    .historial-paciente-datos > div + div {
+        border-top: 0;
+        border-inline-start: 1px solid var(--border-soft);
+    }
 }

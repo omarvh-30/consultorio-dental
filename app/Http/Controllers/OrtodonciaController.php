@@ -102,6 +102,21 @@ class OrtodonciaController extends Controller
         return $this->expediente($request, $ortodoncia->paciente_id, 'Pago inicial actualizado.');
     }
 
+    public function volverDesdePaso(Request $request): RedirectResponse
+    {
+        $aviso = 'Abre el seguimiento de ortodoncia para comprobar el paso y continuar.';
+        foreach ([$request->headers->get('referer'), $request->session()->previousUrl()] as $url) {
+            $ruta = parse_url($url ?? '', PHP_URL_PATH);
+            if (is_string($ruta) && preg_match('#^/pacientes/([1-9][0-9]*)/odontograma$#D', $ruta, $coincidencia)) {
+                return redirect()->route('pacientes.odontograma', [
+                    'paciente' => $coincidencia[1], 'tab' => 'ortodoncia',
+                ])->with('aviso_guardado', $aviso);
+            }
+        }
+
+        return redirect()->route('pacientes.index')->with('aviso_guardado', $aviso);
+    }
+
     public function marcarPaso(Request $request): RedirectResponse
     {
         if ($request->input('campo') !== 'fecha_fin') {

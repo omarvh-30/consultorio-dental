@@ -6,6 +6,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @auth
+            <meta name="sesion-estado" content="{{ route('sesion.estado') }}"
+                  data-usuario="{{ auth()->id() }}" data-login="{{ route('login') }}">
+        @endauth
 
         <script>
             const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -49,6 +53,11 @@
 
             <!-- Page Content -->
             <main class="app-content">
+                @if (session('aviso_guardado'))
+                    <div class="container pt-3">
+                        <div class="alert alert-warning mb-0" role="alert">{{ session('aviso_guardado') }}</div>
+                    </div>
+                @endif
                 @yield('content')
             </main>
         </div>

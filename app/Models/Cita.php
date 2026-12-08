@@ -46,6 +46,11 @@ class Cita extends Model
         return $this->belongsTo(Paciente::class);
     }
 
+    public function tieneNotaClinica(): bool
+    {
+        return in_array($this->estado, ['programada', 'atendida'], true) && $this->evolucion !== null;
+    }
+
     public function tienePdfClinico(): bool
     {
         return $this->estado === 'atendida'

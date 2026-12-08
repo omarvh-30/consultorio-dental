@@ -419,6 +419,7 @@ id="inputDiente">
 </div>
 
 <div class="modal-body">
+<div class="alert alert-warning" data-error-diente role="alert" hidden></div>
 
 <label class="form-label" for="estadoDiente">Estado</label>
 <select id="estadoDiente" name="estado" class="form-select">
@@ -950,13 +951,15 @@ if (modalFirmaPlan) {
 
             const form = document.getElementById('formFirmaPlan');
 
-            let input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'firma_paciente'; // ✅ CORRECTO
+            let input = form.elements.firma_paciente;
+            if (!input) {
+                input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'firma_paciente';
+                form.appendChild(input);
+            }
             input.value = signaturePadPlan.toDataURL('image/png');
-
-            form.appendChild(input);
-            form.submit();
+            form.requestSubmit();
         });
 }
 </script>

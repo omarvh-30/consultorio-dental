@@ -1,4 +1,5 @@
 import './bootstrap';
+import './guardado-clinico';
 import './odontograma.js';
 import './date-picker';
 import './live-search';

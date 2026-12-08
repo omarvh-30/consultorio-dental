@@ -19,6 +19,12 @@ Route::get('/', function () {
 
 
 Route::middleware('auth')->group(function () {
+    Route::get('/sesion/estado', function (\Illuminate\Http\Request $request) {
+        return response()->json([
+            'usuario' => $request->user()->getKey(),
+            'csrf' => $request->session()->token(),
+        ])->header('Cache-Control', 'private, no-store');
+    })->name('sesion.estado');
 
     // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -113,6 +119,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/ortodoncia/{ortodoncia}/abonos', [OrtodonciaController::class, 'abonar'])
         ->name('ortodoncia.abonar');
+
+    Route::get('/ortodoncia/marcar-paso', [OrtodonciaController::class, 'volverDesdePaso']);
 
     Route::post('/ortodoncia/marcar-paso', [OrtodonciaController::class, 'marcarPaso'])
         ->name('ortodoncia.marcarPaso');

@@ -1,3 +1,5 @@
+import { guardarFormulario, mostrarErrorGuardado } from './guardado-clinico';
+
 const galeria = document.querySelector('[data-galeria-clinica]');
 
 if (galeria) {
@@ -238,11 +240,7 @@ function configurarCarga(form, alGuardar) {
             }
 
             estado.textContent = 'Guardando imagen…';
-            const respuesta = await fetch(form.action, { method: 'POST', body: datos, headers: { Accept: 'application/json' } });
-            const resultado = await respuesta.json().catch(() => ({}));
-            if (!respuesta.ok) {
-                throw new Error(Object.values(resultado.errors ?? {}).flat()[0] || resultado.message || 'No pudimos guardar la imagen.');
-            }
+            const resultado = await guardarFormulario(form.action, datos);
 
             const dialogo = form.closest('.modal');
             if (dialogo.classList.contains('show')) {
@@ -252,8 +250,7 @@ function configurarCarga(form, alGuardar) {
             }
             await alGuardar(resultado);
         } catch (fallo) {
-            error.textContent = fallo instanceof DOMException ? 'El navegador no pudo leer esta imagen.' : fallo.message;
-            error.hidden = false;
+            mostrarErrorGuardado(error, fallo instanceof DOMException ? new Error('El navegador no pudo leer esta imagen.') : fallo);
         } finally {
             boton.disabled = false;
             estado.textContent = '';

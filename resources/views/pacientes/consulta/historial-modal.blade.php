@@ -8,14 +8,18 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                @include('pacientes.consulta.historial-citas', ['citasHistorial' => $citasRecientes->take(4), 'contextoHistorial' => $contextoConsulta, 'historialEnModal' => true])
+                @include('pacientes.consulta.historial-citas', [
+                    'citasHistorial' => $citasRecientes->take(4),
+                    'contextoHistorial' => $contextoConsulta,
+                    'historialEnModal' => true,
+                ])
             </div>
-            @if ($citasRecientes->count() > 4)
-                <div class="modal-footer justify-content-between">
+            <div class="modal-footer justify-content-between">
+                @if ($citasRecientes->count() > 4)
                     <p class="small text-muted mb-0">Este paciente tiene más citas registradas.</p>
-                    <a class="btn btn-outline-secondary" href="{{ route('pacientes.historial', $paciente) }}">Ir al historial del paciente</a>
-                </div>
-            @endif
+                @endif
+                <a class="btn btn-outline-secondary" href="{{ route('pacientes.historial', $paciente) }}">Ir al historial del paciente</a>
+            </div>
         </div>
     </div>
 </div>

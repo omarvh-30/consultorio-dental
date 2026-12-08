@@ -112,7 +112,7 @@ test('el seguimiento de ortodoncia enlaza la visita de la misma fecha y conserva
     $this->get(route('pacientes.historial', $paciente))->assertOk()->assertSeeText('Seguimientos de esta cita');
 });
 
-test('el historial breve muestra las cuatro citas recientes y permite consultar sus PDF elegibles', function () {
+test('el historial breve muestra cuatro citas y el PDF de la cita aparece solo al seleccionarla en el odontograma', function () {
     $this->actingAs(User::factory()->create());
     $paciente = Paciente::create(['nombre' => 'Paciente PDF']);
     $citas = collect(range(1, 5))->map(fn ($i) => $paciente->citas()->create([
@@ -136,7 +136,10 @@ test('el historial breve muestra las cuatro citas recientes y permite consultar 
         ->assertSeeText('Ir al historial del paciente')
         ->assertSee(route('citas.pdf', $atendida))
         ->assertDontSee(route('citas.pdf', $programada));
-    $this->get(route('pacientes.historial', $paciente))->assertOk()->assertSeeText('Motivo de visita #5');
+    $this->get(route('pacientes.odontograma', $paciente))->assertOk()
+        ->assertDontSee(route('citas.pdf', $atendida));
+    $this->get(route('pacientes.historial', $paciente))->assertOk()
+        ->assertSeeText('Motivo de visita #5')->assertDontSee(route('citas.pdf', $atendida));
 
     $this->get(route('citas.pdf', $atendida))->assertOk()
         ->assertDownload("cita-{$atendida->id}-paciente-pdf.pdf");
@@ -162,4 +165,23 @@ test('cancelar desde el odontograma conserva la cita seleccionada y deshabilita 
         ->assertDontSeeText('Registrar nota clínica')->assertDontSee(route('citas.pdf', $cita));
     $this->get(route('citas.pdf', $cita))->assertNotFound();
     expect($cita->evolucion()->exists())->toBeTrue();
+});
+
+test('el historial completo conserva las notas anteriores al límite del historial breve', function () {
+    $this->actingAs(User::factory()->create());
+    $paciente = Paciente::create(['nombre' => 'Paciente de historial breve']);
+    foreach (range(1, 6) as $dias) {
+        $paciente->citas()->create(['fecha_hora' => today()->subDays($dias), 'motivo' => "Visita #{$dias}", 'estado' => 'atendida']);
+    }
+    $cita = $paciente->citas()->create([
+        'fecha_hora' => today()->subDays(7), 'motivo' => 'Consulta con evolución', 'estado' => 'atendida',
+    ]);
+    $cita->evolucion()->create(['diagnostico' => 'Diagnóstico destacado', 'procedimiento' => 'Procedimiento destacado']);
+
+    $this->get(route('pacientes.odontograma', $paciente))->assertOk()
+        ->assertSeeTextInOrder(['Visita #1', 'Visita #2', 'Visita #3', 'Visita #4'])
+        ->assertDontSeeText('Visita #5')
+        ->assertDontSeeText('Diagnóstico destacado');
+    $this->get(route('pacientes.historial', $paciente))->assertOk()
+        ->assertSeeTextInOrder(['Visita #1', 'Visita #5', 'Consulta con evolución', 'Diagnóstico destacado']);
 });

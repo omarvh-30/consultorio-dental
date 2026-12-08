@@ -27,6 +27,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->put('login_expires_at', now()->getTimestamp() + config('session.lifetime') * 60);
 
         return redirect()->route('dashboard');
 

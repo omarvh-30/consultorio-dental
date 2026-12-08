@@ -1,3 +1,5 @@
+import { guardarFormulario, mostrarErrorGuardado } from './guardado-clinico';
+
 document.addEventListener('DOMContentLoaded', function () {
     const grafico = document.querySelector('.odontograma-scroll .odontograma-svg');
     if (grafico) {
@@ -23,6 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const estadoSelect = document.getElementById('estadoDiente');
         const observacionesTextarea = document.getElementById('observacionesDiente');
         const formDiente = document.getElementById('formDiente');
+        const errorGuardado = formDiente?.querySelector('[data-error-diente]');
 
         // Popovers
         const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
@@ -51,6 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
 
                     if(observacionesTextarea) observacionesTextarea.value = '';
+                    if (errorGuardado) errorGuardado.hidden = true;
                     modal.show(this);
                 };
                 diente.addEventListener('click', abrirDiente);
@@ -75,41 +79,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (formDiente.dataset.enviando === "1") return;
                 formDiente.dataset.enviando = "1";
 
-                const formData = new FormData(formDiente);
-
+                errorGuardado.hidden = true;
                 try {
-                    const res = await fetch(formDiente.action, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                            'Accept': 'application/json'
-                        },
-                        body: formData
-                    });
-
-                    const data = await res.json();
+                    await guardarFormulario(formDiente.action, new FormData(formDiente));
+                    modal.hide();
+                    formDiente.reset();
+                    location.reload();
+                } catch (fallo) {
+                    mostrarErrorGuardado(errorGuardado, fallo);
+                } finally {
                     formDiente.dataset.enviando = "0";
-
-                    if (data.success) {
-                        const dienteId = inputDiente ? inputDiente.value : null;
-                        if(dienteId){
-                            const dienteSvg = document.getElementById('diente-' + dienteId);
-                            if (dienteSvg && estadoSelect) {
-                                dienteSvg.className.baseVal = 'diente ' + estadoSelect.value;
-                            }
-                        }
-
-                        modal.hide();
-                        formDiente.reset();
-                        location.reload();
-                    } else {
-                        alert('Error al guardar: ' + JSON.stringify(data.errors));
-                    }
-
-                } catch (err) {
-                    formDiente.dataset.enviando = "0";
-                    console.error(err);
-                    alert('Error inesperado al guardar el diente.');
                 }
             };
         }

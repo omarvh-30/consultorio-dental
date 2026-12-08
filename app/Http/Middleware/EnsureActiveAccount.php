@@ -11,16 +11,25 @@ class EnsureActiveAccount
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
+        $guard = Auth::guard('web');
+        $user = $guard->user();
+        $hasBrowserLogin = $request->session()->has($guard->getName());
+        $expired = $hasBrowserLogin && now()->getTimestamp() >= $request->session()->get('login_expires_at', 0);
 
-        if ($user && ! $user->is_active) {
-            Auth::guard('web')->logoutCurrentDevice();
+        if ($user && (! $user->is_active || $expired)) {
+            $guard->logoutCurrentDevice();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return $request->expectsJson()
-                ? response()->json(['message' => __('Unauthenticated.')], 401)
-                : redirect()->route('login');
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __('Unauthenticated.')], 401);
+            }
+
+            $login = redirect()->route('login');
+
+            return $expired && $user->is_active
+                ? $login->with('status', 'Vuelve a iniciar sesión para continuar.')
+                : $login;
         }
 
         return $next($request);

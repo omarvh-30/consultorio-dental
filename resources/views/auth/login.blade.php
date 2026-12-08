@@ -108,20 +108,14 @@
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
 
-                {{-- Remember & Forgot --}}
-                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <label class="flex items-center gap-2 text-gray-600">
-                        <input type="checkbox" name="remember" class="rounded text-blue-600">
-                        Recordarme
-                    </label>
-
-                    @if (Route::has('password.request'))
+                @if (Route::has('password.request'))
+                    <div class="text-right text-sm">
                         <a href="{{ route('password.request') }}"
                            class="text-blue-600 font-semibold hover:underline">
                             ¿Olvidaste tu contraseña?
                         </a>
-                    @endif
-                </div>
+                    </div>
+                @endif
 
                 {{-- Botón login animado --}}
                 <x-primary-button class="w-full justify-center py-3 rounded-xl

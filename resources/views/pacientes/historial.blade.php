@@ -29,8 +29,19 @@
     <div class="d-grid gap-3">
         @include('pacientes.consulta.historial-citas', ['citasHistorial' => $paciente->citas])
 
-        @include('pacientes.datos-generales')
-        @include('pacientes.informacion-medica')
+        <section class="record-panel" aria-labelledby="resumen-paciente">
+            <h2 id="resumen-paciente"><i class="bi bi-person-vcard" aria-hidden="true"></i> Datos del paciente</h2>
+            <div class="historial-paciente-datos">
+                <div>
+                    <h3>Datos generales y contacto</h3>
+                    @include('pacientes.partials.datos-generales-campos')
+                </div>
+                <div>
+                    <h3>Información médica</h3>
+                    @include('pacientes.partials.informacion-medica-campos')
+                </div>
+            </div>
+        </section>
     </div>
 </div>
 @endsection

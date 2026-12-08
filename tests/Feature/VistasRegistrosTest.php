@@ -114,13 +114,24 @@ test('el historial muestra las citas más recientes primero y conserva sus notas
         'estado' => 'programada',
         'fecha_hora' => '2026-12-04 09:30:00',
         'motivo' => 'Consulta reciente',
+        'observaciones' => 'Observaciones de la visita reciente',
     ]);
+    $antigua = $paciente->citas()->create([
+        'estado' => 'atendida', 'fecha_hora' => '2026-12-01 12:00:00', 'motivo' => 'Consulta con nota anterior',
+    ]);
+    $antigua->evolucion()->create(['diagnostico' => 'Diagnóstico anterior', 'procedimiento' => 'Procedimiento anterior']);
 
     $this->get(route('pacientes.historial', $paciente))
         ->assertOk()
-        ->assertSeeTextInOrder(['Consulta reciente', 'Programada', 'Consulta anterior', 'Atendida', 'Diagnóstico de prueba'])
+        ->assertSeeTextInOrder([
+            'Citas y notas clínicas', 'Consulta reciente', 'Programada', 'Observaciones de la visita reciente',
+            'Consulta anterior', 'Atendida', 'Diagnóstico de prueba', 'Consulta con nota anterior', 'Diagnóstico anterior',
+            'Datos del paciente', 'Datos generales y contacto', 'Información médica', 'Antecedente de prueba',
+        ])
+        ->assertDontSeeText('Última cita con nota clínica')
+        ->assertDontSee(route('citas.pdf', $anterior))
         ->assertSee(route('citas.show', $reciente))
-        ->assertSeeText('Antecedente de prueba');
+        ->assertSee(ConsultaAgenda::odontograma($anterior, ['agenda_origen' => 'paciente']));
 });
 
 test('registrar una nota clínica requiere la firma y la muestra en el detalle de la cita', function () {

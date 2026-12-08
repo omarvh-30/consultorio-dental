@@ -39,3 +39,23 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect(route('login'));
 });
+
+test('the browser session expires 24 hours after sign-in even with activity', function () {
+    $user = User::factory()->create();
+    $inicio = now()->startOfSecond();
+    $this->travelTo($inicio);
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+        'remember' => true,
+    ])->assertSessionHas('login_expires_at', $inicio->copy()->addHours(24)->getTimestamp())
+        ->assertCookieMissing(auth()->guard()->getRecallerName());
+
+    $this->travelTo($inicio->copy()->addHours(24)->subSecond());
+    $this->getJson('/sesion/estado')->assertOk();
+
+    $this->travelTo($inicio->copy()->addHours(24));
+    $this->getJson('/sesion/estado')->assertUnauthorized();
+    $this->assertGuest();
+});
