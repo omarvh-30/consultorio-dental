@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\AgendaSuscripcionController;
 use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\EvolucionClinicaController;
@@ -61,6 +62,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('citas-json', [CitaController::class, 'citasJson'])
         ->name('citas.json');
+
+    Route::post('calendario/suscripcion', [AgendaSuscripcionController::class, 'activar'])
+        ->name('citas.suscripcion.activar');
+    Route::delete('calendario/suscripcion', [AgendaSuscripcionController::class, 'revocar'])
+        ->name('citas.suscripcion.revocar');
 
     // Odontograma
     Route::get('pacientes/{paciente}/odontograma', [PacienteController::class, 'odontograma'])

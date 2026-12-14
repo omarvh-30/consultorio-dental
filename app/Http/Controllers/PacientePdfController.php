@@ -8,7 +8,6 @@ use App\Models\HistoriaOdontologica;
 use App\Models\TreatmentPlan;
 use App\Models\Ortodoncia;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Spatie\Browsershot\Browsershot;
 use App\Models\Protesis;
 use App\Models\Limpieza;
 use Illuminate\Support\Str;
@@ -48,6 +47,7 @@ class PacientePdfController extends Controller
         // 1️⃣ Historia odontológica
         $historiaOdonto = HistoriaOdontologica::where('paciente_id', $paciente->id)
             ->orderBy('created_at', 'desc')
+            ->orderByDesc('id')
             ->get()
             ->unique('diente');
 
@@ -61,35 +61,18 @@ class PacientePdfController extends Controller
             ->orderBy('fecha_hora', 'desc')
             ->first();
 
-        // 4️⃣ Render SVG → PNG
-        $html = view('pacientes.pdf.partials.odontograma-svg', [
+        $svg = view('odontograma.svg', [
             'odontograma' => $odontograma,
-            'paciente'    => $paciente,
+            'paciente' => $paciente,
+            'paraPdf' => true,
         ])->render();
 
-        $path = "temp/odontograma_{$paciente->id}.png";
-
-        if (!file_exists(storage_path('app/public/temp'))) {
-            mkdir(storage_path('app/public/temp'), 0755, true);
-        }
-
-        Browsershot::html($html)
-            ->setNodeBinary('/usr/bin/node')
-            ->setNpmBinary('/usr/bin/npm')
-            ->setChromePath('/usr/bin/chromium')
-            ->noSandbox()
-            ->windowSize(1000, 450)
-            ->transparentBackground()
-            ->save(storage_path("app/public/{$path}"));
-
-
-        // 5️⃣ PDF
         $pdf = Pdf::loadView('pacientes.pdf.odontograma', [
             'paciente'       => $paciente,
             'odontograma'    => $odontograma,
             'historiaOdonto' => $historiaOdonto,
             'ultimaCita'     => $ultimaCita,
-            'odontogramaImg' => storage_path("app/public/{$path}")
+            'odontogramaImg' => 'data:image/svg+xml;base64,'.base64_encode($svg),
         ]);
 
         $nombre = 'Expediente_Odontologico_' . $paciente->nombre . '.pdf';

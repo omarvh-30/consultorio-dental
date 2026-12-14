@@ -13,6 +13,9 @@
                 'urlCalendario' => route('citas.calendario', array_filter(['fecha' => $fechaAgenda, 'vista' => $vistaAgenda])),
                 'urlLista' => route('citas.index', array_filter(['fecha' => $fechaAgenda])),
             ])
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#agenda-iphone">
+                <i class="bi bi-phone me-1" aria-hidden="true"></i> Agenda en iPhone
+            </button>
             <a id="agenda-nueva-cita" href="{{ route('citas.create', ['agenda_origen' => 'calendario', 'agenda_fecha' => $fechaAgenda, 'agenda_vista' => $vistaAgenda]) }}" class="btn btn-outline-primary">
                 <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Agendar cita
             </a>
@@ -34,6 +37,43 @@
                 No se pudieron cargar las citas. Vuelve a intentar recargando la página.
             </p>
             <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="agenda-iphone" tabindex="-1" aria-labelledby="agenda-iphone-titulo"
+     @if (session('mostrar_agenda_iphone')) data-mostrar-al-abrir @endif>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="agenda-iphone-titulo">Agenda en iPhone</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p>Consulta los horarios de las próximas citas programadas en Calendario. Cada evento se llama «Cita del consultorio» y se actualiza cuando el iPhone vuelve a consultar la agenda.</p>
+                @if ($enlaceAgenda)
+                    <label for="agenda-iphone-enlace" class="form-label fw-semibold">Enlace privado</label>
+                    <input type="text" class="form-control mb-2" id="agenda-iphone-enlace" value="{{ $enlaceAgenda }}" readonly spellcheck="false">
+                    <p class="small text-muted">En el iPhone, abre Calendario, toca Calendarios y elige Añadir calendario de suscripción. Pega el enlace. Las citas se editan en el consultorio.</p>
+                    <a class="btn btn-primary" href="{{ preg_replace('/^https?:/', 'webcal:', $enlaceAgenda) }}">Abrir en Calendario</a>
+                @else
+                    <p class="small text-muted mb-0">El enlace muestra únicamente horarios. Guárdalo para tu uso y desactívalo cuando ya no lo necesites.</p>
+                @endif
+            </div>
+            <div class="modal-footer">
+                @if ($enlaceAgenda)
+                    <form method="POST" action="{{ route('citas.suscripcion.revocar') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-outline-danger">Desactivar enlace</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('citas.suscripcion.activar') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-primary">Generar enlace</button>
+                    </form>
+                @endif
+            </div>
         </div>
     </div>
 </div>
@@ -278,6 +318,9 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const error = document.getElementById('agenda-error');
+        const suscripcionActiva = document.querySelector('#agenda-iphone[data-mostrar-al-abrir]');
+        if (suscripcionActiva) bootstrap.Modal.getOrCreateInstance(suscripcionActiva).show();
+
         if (typeof FullCalendar === 'undefined') {
             error.hidden = false;
             return;

@@ -183,7 +183,15 @@ class CitaController extends Controller
         $vista = $request->query('vista');
         $vistaAgenda = in_array($vista, ConsultaAgenda::VISTAS, true) ? $vista : null;
 
-        return view('citas.calendario', compact('fechaAgenda', 'vistaAgenda'));
+        $usuario = $request->user();
+        $enlaceAgenda = $usuario->agenda_token ? route('citas.suscripcion.archivo', [
+            'usuario' => $usuario->id,
+            'token' => $usuario->agenda_token,
+        ]) : null;
+
+        return response()->view('citas.calendario', compact('fechaAgenda', 'vistaAgenda', 'enlaceAgenda'))
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     public function citasJson()

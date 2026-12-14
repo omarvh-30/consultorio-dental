@@ -106,7 +106,7 @@ Tel: <strong>5510090611</strong>
     text-align:center;
 ">
     <h3 style="color:#0d6efd; margin:0;">
-        🦷 PACIENTE EN TRATAMIENTO DE ORTODONCIA
+        PACIENTE EN TRATAMIENTO DE ORTODONCIA
     </h3>
 </div>
 @endif
@@ -123,12 +123,10 @@ Tel: <strong>5510090611</strong>
 <div class="section">
 <h3>Odontograma Actual</h3>
 
-@if(isset($odontogramaImg) && file_exists($odontogramaImg))
 <div style="margin-bottom: 6px; text-align: center;">
-    <img src="file://{{ $odontogramaImg }}"
+    <img src="{{ $odontogramaImg }}" alt="Odontograma del paciente"
          style="width: 100%; max-width: 480px;">
 </div>
-@endif
 </div>
 
 <!-- ===== HISTORIA ===== -->

@@ -1,6 +1,18 @@
-<svg viewBox="80 0 1000 350" width="100%" 
+@php
+    $paraPdf = $paraPdf ?? false;
+    $coloresPdf = [
+        'caries' => '#e53935',
+        'obturado' => '#1e88e5',
+        'endodoncia' => '#f0ad4e',
+        'extraccion' => '#fb8c00',
+        'extraido' => '#adb5bd',
+        'ausente' => 'none',
+    ];
+@endphp
+<svg viewBox="80 0 1000 350" @if ($paraPdf) width="1000" height="350" @else width="100%" @endif
 class="odontograma-svg {{ $paciente->es_ortodoncia ? 'ortodoncia' : '' }}" xmlns="http://www.w3.org/2000/svg">
 
+@unless ($paraPdf)
 <style>
 .diente {
     cursor: pointer;
@@ -25,6 +37,7 @@ class="odontograma-svg {{ $paciente->es_ortodoncia ? 'ortodoncia' : '' }}" xmlns
     opacity: 0.4;
 }
 </style>
+@endunless
 
 <g transform="translate(370,0)">
 {{-- =================== SUPERIOR REAL =================== --}}
@@ -534,7 +547,13 @@ $superiorReal = [
 <g id="diente-{{ $diente }}" class="diente {{ $estado }}" data-diente="{{ $diente }}"
    role="button" tabindex="0" aria-label="Diente {{ $diente }}">
   @foreach($info['paths'] as $path)
-    <path d="{{ $path }}" />
+    <path d="{{ $path }}"
+        @if ($paraPdf)
+            fill="{{ $coloresPdf[$estado] ?? '#ffffff' }}"
+            stroke="{{ $paciente->es_ortodoncia ? '#0d6efd' : '#222222' }}" stroke-width="1.6"
+            @if ($estado === 'ausente') stroke-dasharray="5" opacity="0.4" @endif
+        @endif
+    />
   @endforeach
 </g>
 @endforeach
