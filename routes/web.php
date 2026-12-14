@@ -67,6 +67,10 @@ Route::middleware('auth')->group(function () {
         ->name('citas.suscripcion.activar');
     Route::delete('calendario/suscripcion', [AgendaSuscripcionController::class, 'revocar'])
         ->name('citas.suscripcion.revocar');
+    Route::post('calendario/suscripcion/detalles', [AgendaSuscripcionController::class, 'activarDetalles'])
+        ->name('citas.suscripcion.detalles.activar');
+    Route::delete('calendario/suscripcion/detalles', [AgendaSuscripcionController::class, 'revocarDetalles'])
+        ->name('citas.suscripcion.detalles.revocar');
 
     // Odontograma
     Route::get('pacientes/{paciente}/odontograma', [PacienteController::class, 'odontograma'])

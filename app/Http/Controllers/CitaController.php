@@ -189,7 +189,14 @@ class CitaController extends Controller
             'token' => $usuario->agenda_token,
         ]) : null;
 
-        return response()->view('citas.calendario', compact('fechaAgenda', 'vistaAgenda', 'enlaceAgenda'))
+        $claveAgenda = $usuario->agenda_clave;
+        $enlaceAgendaConDetalles = $claveAgenda
+            ? route('citas.suscripcion.archivo.detalles', ['usuario' => $usuario->id])
+            : null;
+
+        return response()->view('citas.calendario', compact(
+            'fechaAgenda', 'vistaAgenda', 'enlaceAgenda', 'claveAgenda', 'enlaceAgendaConDetalles',
+        ))
             ->header('Cache-Control', 'private, no-store')
             ->header('Referrer-Policy', 'no-referrer');
     }

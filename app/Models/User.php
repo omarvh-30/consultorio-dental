@@ -34,6 +34,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'agenda_token',
+        'agenda_clave',
     ];
 
     /**
@@ -47,6 +48,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'is_active' => 'boolean',
             'agenda_token' => 'encrypted',
+            'agenda_clave' => 'encrypted',
             'password' => 'hashed',
         ];
     }

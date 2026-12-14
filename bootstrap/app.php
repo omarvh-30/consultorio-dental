@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function (): void {
+            Route::get('agenda/iphone/{usuario}/privada.ics', [AgendaSuscripcionController::class, 'calendarioConDetalles'])
+                ->whereNumber('usuario')
+                ->name('citas.suscripcion.archivo.detalles');
             Route::get('agenda/iphone/{usuario}/{token}.ics', [AgendaSuscripcionController::class, 'calendario'])
                 ->whereNumber('usuario')
                 ->where('token', '[a-f0-9]{64}')
@@ -28,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [EnsureActiveAccount::class, RespuestaFormularioClinico::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['firma', 'firma_base64', 'firma_paciente']);
+        $exceptions->dontFlash(['firma', 'firma_base64', 'firma_paciente', 'clave_suscripcion']);
 
         $exceptions->report(function (FatalError $error): void {
             if (str_contains($error->getMessage(), 'Maximum execution time')) {

@@ -43,3 +43,60 @@ test('la suscripción de iPhone publica horarios sin datos clínicos y se puede 
     $this->actingAs($usuario)->delete(route('citas.suscripcion.revocar'))->assertRedirect(route('citas.calendario'));
     $this->get($link)->assertNotFound();
 });
+
+test('el nombre y el motivo solo se publican con la contraseña de la suscripción', function () {
+    $this->travelTo(now()->setDate(2026, 12, 14)->setTime(9, 0));
+    $usuario = User::factory()->create();
+    $paciente = Paciente::create(['nombre' => 'Ángela, prueba']);
+    $link = route('citas.suscripcion.archivo.detalles', ['usuario' => $usuario->id]);
+
+    $this->post(route('citas.suscripcion.detalles.activar'))->assertRedirect(route('login'));
+    $this->actingAs($usuario)->from(route('citas.calendario'))
+        ->post(route('citas.suscripcion.detalles.activar'), ['clave_suscripcion' => 'demasiado-corta'])
+        ->assertSessionHasErrors('clave_suscripcion')
+        ->assertSessionMissing('_old_input.clave_suscripcion');
+    $this->post(route('citas.suscripcion.detalles.activar'), ['clave_suscripcion' => 'frase de prueba para agenda'])
+        ->assertRedirect(route('citas.calendario'));
+    $clave = $usuario->agenda_clave;
+    expect($clave)->toBe('frase de prueba para agenda');
+    expect($usuario->getRawOriginal('agenda_clave'))->not->toBe($clave);
+    $this->post(route('citas.suscripcion.detalles.activar'))->assertRedirect(route('citas.calendario'));
+    expect($usuario->refresh()->agenda_clave)->toBe($clave);
+    $this->get(route('citas.calendario'))->assertOk()->assertSee($link)->assertSee($clave);
+    auth()->forgetGuards();
+
+    $this->get($link)->assertUnauthorized()->assertHeader('WWW-Authenticate', 'Basic realm="Agenda del consultorio"');
+    $this->get($link, ['Authorization' => 'Basic '.base64_encode('agenda:incorrecta')])->assertUnauthorized();
+    $credenciales = ['Authorization' => 'Basic '.base64_encode('agenda:'.$clave)];
+    $this->get($link, $credenciales)->assertOk()->assertDontSee('BEGIN:VEVENT');
+
+    $motivo = "Revisión; evaluación\r\n".str_repeat('ortodóncica ', 8);
+    $cita = $paciente->citas()->create([
+        'fecha_hora' => '2026-12-15 10:30:00',
+        'motivo' => $motivo,
+        'estado' => 'programada',
+        'observaciones' => 'Nota clínica que no se comparte',
+    ]);
+    $contenido = $this->get($link, $credenciales)->assertOk()
+        ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+        ->assertCookieMissing(config('session.cookie'))
+        ->assertSee('DTSTART:20261215T163000Z')
+        ->assertDontSee('Nota clínica que no se comparte')->getContent();
+    $titulo = str_replace("\r\n ", '', $contenido);
+    expect($titulo)->toContain('SUMMARY:Ángela\\, prueba — Revisión\\; evaluación\\n'.str_repeat('ortodóncica ', 8));
+    foreach (explode("\r\n", $contenido) as $linea) {
+        expect(mb_check_encoding($linea, 'UTF-8'))->toBeTrue();
+        expect(strlen($linea))->toBeLessThanOrEqual(75);
+    }
+    preg_match('/UID:([^\r\n]+)/', $contenido, $evento);
+
+    $this->put($link, ['estado' => 'cancelada'], $credenciales)->assertStatus(405);
+    expect($cita->refresh()->estado)->toBe('programada');
+    $cita->update(['fecha_hora' => '2026-12-15 11:00:00']);
+    $this->get($link, $credenciales)->assertOk()->assertSee('UID:'.$evento[1])->assertSee('DTSTART:20261215T170000Z');
+    $cita->update(['estado' => 'cancelada']);
+    $this->get($link, $credenciales)->assertOk()->assertDontSee('BEGIN:VEVENT');
+
+    $this->actingAs($usuario)->delete(route('citas.suscripcion.detalles.revocar'))->assertRedirect(route('citas.calendario'));
+    $this->get($link, $credenciales)->assertUnauthorized();
+});

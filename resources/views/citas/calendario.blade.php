@@ -42,37 +42,72 @@
 </div>
 
 <div class="modal fade" id="agenda-iphone" tabindex="-1" aria-labelledby="agenda-iphone-titulo"
-     @if (session('mostrar_agenda_iphone')) data-mostrar-al-abrir @endif>
-    <div class="modal-dialog modal-dialog-centered">
+     @if (session('mostrar_agenda_iphone') || $errors->has('clave_suscripcion')) data-mostrar-al-abrir @endif>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="agenda-iphone-titulo">Agenda en iPhone</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-                <p>Consulta los horarios de las próximas citas programadas en Calendario. Cada evento se llama «Cita del consultorio» y se actualiza cuando el iPhone vuelve a consultar la agenda.</p>
-                @if ($enlaceAgenda)
-                    <label for="agenda-iphone-enlace" class="form-label fw-semibold">Enlace privado</label>
-                    <input type="text" class="form-control mb-2" id="agenda-iphone-enlace" value="{{ $enlaceAgenda }}" readonly spellcheck="false">
-                    <p class="small text-muted">En el iPhone, abre Calendario, toca Calendarios y elige Añadir calendario de suscripción. Pega el enlace. Las citas se editan en el consultorio.</p>
-                    <a class="btn btn-primary" href="{{ preg_replace('/^https?:/', 'webcal:', $enlaceAgenda) }}">Abrir en Calendario</a>
-                @else
-                    <p class="small text-muted mb-0">El enlace muestra únicamente horarios. Guárdalo para tu uso y desactívalo cuando ya no lo necesites.</p>
-                @endif
-            </div>
-            <div class="modal-footer">
-                @if ($enlaceAgenda)
-                    <form method="POST" action="{{ route('citas.suscripcion.revocar') }}">
+                <p>Suscríbete una vez. Las nuevas citas, los cambios de hora y las cancelaciones se reflejan cuando Calendario consulta de nuevo el enlace. Las citas se gestionan en el sistema.</p>
+
+                <h3 class="h6">Con nombre y motivo</h3>
+                @if ($enlaceAgendaConDetalles)
+                    <details class="mb-3" @if (session('mostrar_agenda_iphone')) open @endif>
+                        <summary>Ver enlace y credenciales para iPhone</summary>
+                        <div class="d-grid gap-2 mt-2">
+                            <label for="agenda-iphone-detalles" class="form-label mb-0">Enlace de suscripción</label>
+                            <input type="text" class="form-control" id="agenda-iphone-detalles" value="{{ $enlaceAgendaConDetalles }}" readonly spellcheck="false">
+                            <p class="small text-muted mb-0">En el iPhone, abre Calendario, toca Calendarios y elige Agregar calendario de suscripción. Pega el enlace y, cuando Calendario te pida credenciales, usa estos datos.</p>
+                            <div><strong>Usuario</strong> <code>agenda</code></div>
+                            <label for="agenda-iphone-clave" class="form-label mb-0">Contraseña de esta suscripción</label>
+                            <input type="text" class="form-control" id="agenda-iphone-clave" value="{{ $claveAgenda }}" readonly spellcheck="false">
+                        </div>
+                    </details>
+                    <form method="POST" action="{{ route('citas.suscripcion.detalles.revocar') }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-outline-danger">Desactivar enlace</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar agenda con detalles</button>
                     </form>
                 @else
-                    <form method="POST" action="{{ route('citas.suscripcion.activar') }}">
+                    <p class="small text-muted">Calendario mostrará el nombre del paciente y el motivo. Esta suscripción usa su propia contraseña.</p>
+                    <form method="POST" action="{{ route('citas.suscripcion.detalles.activar') }}">
                         @csrf
-                        <button type="submit" class="btn btn-primary">Generar enlace</button>
+                        <label for="clave-suscripcion" class="form-label">Contraseña para el calendario (opcional)</label>
+                        <input type="password" id="clave-suscripcion" name="clave_suscripcion" autocomplete="new-password"
+                               minlength="16" maxlength="128" aria-describedby="ayuda-clave-suscripcion"
+                               @class(['form-control', 'is-invalid' => $errors->has('clave_suscripcion')])>
+                        @error('clave_suscripcion')
+                            <p class="invalid-feedback mb-0" role="alert">{{ $message }}</p>
+                        @enderror
+                        <p class="form-text mb-3" id="ayuda-clave-suscripcion">Elige una contraseña de 16 a 128 caracteres, distinta a la del sistema, o deja el campo vacío para generar una.</p>
+                        <button type="submit" class="btn btn-primary">Activar agenda con detalles</button>
                     </form>
                 @endif
+
+                <details class="border-top pt-3 mt-3" @if ($enlaceAgenda && !$enlaceAgendaConDetalles) open @endif>
+                    <summary class="fw-semibold">Solo horarios</summary>
+                    <div class="mt-2">
+                        @if ($enlaceAgenda)
+                            <label for="agenda-iphone-enlace" class="form-label">Enlace de suscripción</label>
+                            <input type="text" class="form-control mb-2" id="agenda-iphone-enlace" value="{{ $enlaceAgenda }}" readonly spellcheck="false">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a class="btn btn-outline-primary btn-sm" href="{{ preg_replace('/^https?:/', 'webcal:', $enlaceAgenda) }}">Abrir en Calendario</a>
+                                <form method="POST" action="{{ route('citas.suscripcion.revocar') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar enlace</button>
+                                </form>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('citas.suscripcion.activar') }}">
+                                @csrf
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Generar enlace de horarios</button>
+                            </form>
+                        @endif
+                    </div>
+                </details>
             </div>
         </div>
     </div>
