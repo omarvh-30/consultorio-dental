@@ -618,7 +618,7 @@
 
 @if($modalProtesisConError || $errors->protesisCosto->any() || session('mostrar_protesis'))
     @push('scripts')
-    <script>
+    <script type="module">
         bootstrap.Tab.getOrCreateInstance(document.querySelector('[data-bs-target="#protesis"]')).show();
 
         if (document.getElementById(@js($modalProtesisConError))) {

@@ -110,7 +110,7 @@
 @endpush
 
 @push('scripts')
-    <script>
+    <script type="module">
         {
             const notaConsulta = document.getElementById('consulta-nota');
             if (window.location.hash === '#consulta-nota' || @js(session('consulta_nota') === $citaConsulta->id && $errors->any())) {

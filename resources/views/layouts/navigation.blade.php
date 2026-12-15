@@ -90,7 +90,7 @@
 
             <button type="button" class="app-menu-toggle d-lg-none"
                     data-bs-toggle="offcanvas" data-bs-target="#app-mobile-menu"
-                    aria-controls="app-mobile-menu" aria-haspopup="dialog">
+                    aria-controls="app-mobile-menu" aria-haspopup="dialog" aria-expanded="false">
                 <i class="bi bi-list" aria-hidden="true"></i>
                 Menú
             </button>

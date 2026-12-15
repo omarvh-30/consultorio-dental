@@ -1,3 +1,4 @@
+@import 'bootstrap/dist/css/bootstrap.min.css';
 @import './dashboard.css';
 @import './records.css';
 @import './imagenes-clinicas.css';
@@ -757,6 +758,8 @@ input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly]) {
     width: 100%;
     height: var(--signature-height, 15.625rem);
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .signature-pad--compact {
@@ -863,7 +866,7 @@ input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly]) {
     }
 
     .signature-pad {
-        height: clamp(8rem, 34dvh, var(--signature-height, 15.625rem));
+        height: clamp(8rem, 34svh, var(--signature-height, 15.625rem));
     }
 }
 

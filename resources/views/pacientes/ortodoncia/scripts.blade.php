@@ -1,4 +1,4 @@
-<script>
+<script type="module">
 (() => {
     @if (request('tab') === 'ortodoncia' || $erroresOrtodoncia->any())
         bootstrap.Tab.getOrCreateInstance(document.getElementById('ortodoncia-tab')).show();

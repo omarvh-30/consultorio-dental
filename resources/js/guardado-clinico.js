@@ -86,8 +86,9 @@ if (sesion) {
 
     window.addEventListener('pageshow', (evento) => {
         if (!evento.persisted) return;
-        for (const restaurar of activos.values()) restaurar();
-        activos.clear();
+        for (const guardado of activos.values()) {
+            guardado.alVolver?.();
+        }
     });
 
     document.addEventListener('submit', async (evento) => {
@@ -125,7 +126,8 @@ if (sesion) {
             if (boton) boton.disabled = false;
             aviso.hidden = true;
         };
-        activos.set(form, restaurar);
+        const guardado = {};
+        activos.set(form, guardado);
         if (boton) boton.disabled = true;
 
         try {
@@ -133,6 +135,15 @@ if (sesion) {
             if (!resultado.redireccion || new URL(resultado.redireccion, location.href).origin !== location.origin) {
                 throw new Error('No pudimos confirmar el guardado. Tus datos siguen aquí.');
             }
+            guardado.alVolver = () => {
+                modal?.removeEventListener('hide.bs.modal', mantenerModal);
+                aviso.textContent = 'Este formulario ya se guardó.';
+                const enlace = document.createElement('a');
+                enlace.href = resultado.redireccion;
+                enlace.className = 'alert-link ms-2';
+                enlace.textContent = 'Abrir la vista actualizada';
+                aviso.append(enlace);
+            };
             aviso.textContent = 'Guardado. Actualizando…';
             location.assign(resultado.redireccion);
         } catch (error) {

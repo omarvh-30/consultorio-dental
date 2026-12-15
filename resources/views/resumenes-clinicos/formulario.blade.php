@@ -55,7 +55,6 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script type="module">
     const form = document.getElementById('formResumenClinico');
     const preview = document.getElementById('vistaPreviaResumen');

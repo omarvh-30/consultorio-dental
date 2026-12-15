@@ -793,19 +793,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 observaciones.trim() !== ''
                     ? observaciones
                     : 'Sin observaciones.';
-            const modalSeguimiento = bootstrap.Modal.getInstance(
-                document.getElementById('modalSeguimientoLimpieza')
-            );
-            if (modalSeguimiento) {
-                modalSeguimiento.hide();
+            const seguimiento = document.getElementById('modalSeguimientoLimpieza');
+            const confirmacion = document.getElementById('modalConfirmarServicio');
+            btnContinuar.disabled = true;
+            const abrirConfirmacion = () => {
+                bootstrap.Modal.getOrCreateInstance(confirmacion).show();
+                btnContinuar.disabled = false;
+            };
+
+            if (seguimiento.classList.contains('show')) {
+                seguimiento.addEventListener('hidden.bs.modal', abrirConfirmacion, { once: true });
+                bootstrap.Modal.getOrCreateInstance(seguimiento).hide();
+            } else {
+                abrirConfirmacion();
             }
-            setTimeout(function () {
-                const modalConfirmacion =
-                    bootstrap.Modal.getOrCreateInstance(
-                        document.getElementById('modalConfirmarServicio')
-                    );
-                modalConfirmacion.show();
-            }, 300);
         });
     }
 

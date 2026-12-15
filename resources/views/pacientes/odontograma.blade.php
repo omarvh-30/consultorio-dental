@@ -615,7 +615,7 @@ $avance = $totalItems > 0
         @if(!$plan->aceptado)
 
         <button class="btn btn-success btn-sm"
-                onclick="new bootstrap.Modal(document.getElementById('modalFirmaPlan')).show()">
+                data-bs-toggle="modal" data-bs-target="#modalFirmaPlan">
 
             <i class="fa-solid fa-pen me-1"></i>
             Aceptar plan
@@ -768,7 +768,7 @@ ${{ number_format($plan->saldo,2) }}
 
 @if($plan->aceptado)
 <button class="btn btn-success w-100"
-onclick="new bootstrap.Modal(document.getElementById('modalPago')).show()">
+data-bs-toggle="modal" data-bs-target="#modalPago">
 @endif
 
 <i class="fa-solid fa-money-bill me-1"></i>
@@ -923,8 +923,6 @@ Aceptar y firmar
 
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
-
 <script>
 let signaturePadPlan;
 let modalFirmaPlan = document.getElementById('modalFirmaPlan');
@@ -1420,7 +1418,7 @@ Guardar Pago
 
     @if (request('tab') === 'guardas' || $errors->nuevaGuarda->any() || session('guarda_seguimiento') || $errors->has('cierre'))
         @push('scripts')
-            <script>
+            <script type="module">
                 bootstrap.Tab.getOrCreateInstance(document.getElementById('guardas-tab')).show();
                 @if ($errors->nuevaGuarda->any() && !$errors->nuevaGuarda->has('guarda_activo'))
                     const altaGuarda = document.getElementById('modalNuevoGuarda');
@@ -1436,7 +1434,7 @@ Guardar Pago
 
 @if (in_array(request('tab'), ['protesis', 'limpiezas'], true))
     @push('scripts')
-        <script>
+        <script type="module">
             {
                 const tratamientoTab = document.querySelector('[data-bs-target="#' + @js(request('tab')) + '"]');
                 if (tratamientoTab) bootstrap.Tab.getOrCreateInstance(tratamientoTab).show();

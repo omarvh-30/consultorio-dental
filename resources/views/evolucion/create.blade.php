@@ -59,13 +59,12 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
-<script>
+<script type="module">
 {
     const form = document.getElementById('formEvolucion');
     const signatureInput = form.elements.firma_base64;
     const modalElement = document.getElementById('modalFirma');
-    const modal = new bootstrap.Modal(modalElement);
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     const confirmButton = document.getElementById('guardarConFirma');
     const clearButton = document.getElementById('limpiarFirma');
     const errorMessage = document.getElementById('errorFirma');

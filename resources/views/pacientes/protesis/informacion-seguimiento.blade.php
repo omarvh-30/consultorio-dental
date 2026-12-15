@@ -53,7 +53,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script type="module">
     (() => {
         const modal = document.getElementById('modalInformacionProtesis');
         const firmaGuardada = modal.querySelector('[data-firma-guardada]');
