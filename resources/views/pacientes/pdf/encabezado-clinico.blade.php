@@ -16,7 +16,7 @@
 
 <td style="border:none; width:20%; text-align:right;">
     <strong>Fecha:</strong><br>
-    {{ $fecha->format('d/m/Y') }}
+    {{ $fecha->format($formatoFecha) }}
 </td>
 </tr>
 </table>

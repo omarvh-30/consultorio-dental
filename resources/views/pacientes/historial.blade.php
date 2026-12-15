@@ -20,6 +20,9 @@
             <a href="{{ route('pacientes.show', $paciente) }}" class="btn btn-outline-secondary">
                 <i class="bi bi-person-vcard" aria-hidden="true"></i> Ficha del paciente
             </a>
+            <a href="{{ route('pacientes.resumenes.index', $paciente) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-file-earmark-medical" aria-hidden="true"></i> Resumen clínico
+            </a>
             <a href="{{ route('pacientes.odontograma', $paciente) }}" class="btn btn-primary">
                 <i class="fa-solid fa-teeth-open" aria-hidden="true"></i> Odontograma
             </a>

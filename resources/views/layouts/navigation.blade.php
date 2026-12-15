@@ -1,3 +1,13 @@
+@php
+    $isResumenes = request()->routeIs('resumenes-clinicos.*')
+        || (request()->routeIs('pacientes.resumenes.*') && request()->query('origen') === 'menu');
+    $mobileLinks = [
+        ['dashboard', 'bi-speedometer2', 'Dashboard', request()->routeIs('dashboard')],
+        ['pacientes.index', 'bi-people', 'Pacientes', !$isResumenes && request()->routeIs('pacientes.*')],
+        ['citas.calendario', 'bi-calendar-week', 'Agenda', request()->routeIs('citas.*', 'evolucion.*')],
+        ['resumenes-clinicos.index', 'bi-file-earmark-medical', 'Resúmenes clínicos', $isResumenes],
+    ];
+@endphp
 <nav class="app-navigation bg-white shadow-md border-b border-gray-200">
     <div class="max-w-7xl mx-auto px-6">
         <div class="flex justify-between h-16 items-center">
@@ -11,20 +21,25 @@
                 </a>
 
                 {{-- LINKS PRINCIPALES --}}
-                <div class="d-none d-lg-flex items-center gap-8 font-semibold text-gray-700">
+                <div class="d-none d-lg-flex items-center gap-4 xl:gap-8 font-semibold text-gray-700">
                     <a href="{{ route('dashboard') }}"
                        class="{{ request()->routeIs('dashboard') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
                         Dashboard
                     </a>
 
                     <a href="{{ route('pacientes.index') }}"
-                       class="{{ request()->routeIs('pacientes.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
+                       class="{{ !$isResumenes && request()->routeIs('pacientes.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
                         Pacientes
                     </a>
 
                     <a href="{{ route('citas.calendario') }}"
                        class="{{ request()->routeIs('citas.*', 'evolucion.*') ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
                         Agenda
+                    </a>
+
+                    <a href="{{ route('resumenes-clinicos.index') }}"
+                       class="text-nowrap {{ $isResumenes ? 'text-blue-600 border-b-2 border-blue-600' : 'hover:text-blue-500 transition' }}">
+                        Resúmenes clínicos
                     </a>
                 </div>
             </div>
@@ -82,15 +97,6 @@
         </div>
     </div>
 </nav>
-
-@php
-    $isAgenda = request()->routeIs('citas.*', 'evolucion.*');
-    $mobileLinks = [
-        ['dashboard', 'bi-speedometer2', 'Dashboard', request()->routeIs('dashboard')],
-        ['pacientes.index', 'bi-people', 'Pacientes', request()->routeIs('pacientes.*')],
-        ['citas.calendario', 'bi-calendar-week', 'Agenda', $isAgenda],
-    ];
-@endphp
 
 <div id="app-mobile-menu" class="offcanvas-lg offcanvas-end d-lg-none app-mobile-menu"
      tabindex="-1" aria-labelledby="app-mobile-menu-title">

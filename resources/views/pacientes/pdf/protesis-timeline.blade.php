@@ -1,13 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
+@extends('pacientes.pdf.formato-clinico', ['tituloPdf' => 'TIMELINE CLÍNICO DE PRÓTESIS'])
 
-<style>
-@page {
-    margin: 15px 20px;
-}
-
+@section('estilos')
 body {
     font-family: DejaVu Sans, sans-serif;
     font-size: 10px;
@@ -15,11 +8,6 @@ body {
     line-height: 1.15;
 }
 
-.formato {
-    border: 2px solid #0d6efd;
-    padding: 10px;
-    border-radius: 8px;
-}
 
 /* ===== TITULOS ===== */
 h2 { font-size: 13px; margin-bottom: 3px; }
@@ -78,29 +66,9 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
     background: #0d6efd;
     border-radius: 50%;
 }
+@endsection
 
-/* ===== EVITAR CORTES ===== */
-* {
-    page-break-inside: avoid;
-}
-</style>
-</head>
-
-<body>
-
-<div class="formato">
-
-<!-- ===== ENCABEZADO ===== -->
-@include('pacientes.pdf.encabezado-clinico')
-<hr>
-
-<!-- ===== TITULO ===== -->
-<div class="section" style="text-align:center;">
-    <h3 style="color:#0d6efd;">TIMELINE CLÍNICO DE PROTESIS</h3>
-</div>
-
-<hr>
-
+@section('documento')
 <!-- ===== PACIENTE ===== -->
 <div class="section">
     <strong>Paciente:</strong> {{ $paciente->nombre }}<br>
@@ -143,11 +111,6 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
                         <div>
                             <strong>Pago realizado:</strong> ${{ number_format($seguimiento->pago, 2) }}
                         </div>
-                        @if($seguimiento->descripcion)
-                            <div>
-                                <strong>Observaciones:</strong> {{ $seguimiento->descripcion }}
-                            </div>
-                        @endif
                     </div>
                 </td>
                 <td style="width:25%;border:none;text-align:center;vertical-align:top;">
@@ -155,11 +118,14 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
                         <strong style="font-size:9px;">Firma de conformidad</strong>
                         <br><br>
                         <img src="{{ $seguimiento->firma }}" alt="Firma de conformidad"
-                             style="width:120px;height:auto;border:1px solid #bbb;padding:4px;border-radius:4px;">
+                             style="max-width:120px;max-height:75px;border:1px solid #bbb;padding:4px;border-radius:4px;">
                     @endif
                 </td>
             </tr>
         </table>
+        @if ($seguimiento->descripcion)
+            <div class="texto-extenso"><strong>Observaciones:</strong> {{ $seguimiento->descripcion }}</div>
+        @endif
         @unless($loop->last)
             <hr class="timeline-divider">
         @endunless
@@ -171,7 +137,4 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
 </div>
 
 @include('pacientes.pdf.aviso-clinico')
-
-</div>
-</body>
-</html>
+@endsection

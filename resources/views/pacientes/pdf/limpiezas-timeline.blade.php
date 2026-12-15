@@ -1,22 +1,11 @@
-<!DOCTYPE html>
-<html lang="es">
+@extends('pacientes.pdf.formato-clinico', ['tituloPdf' => 'TIMELINE CLÍNICO DE LIMPIEZA DENTAL'])
 
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @page {
-            margin: 15px 20px;
-        }
+@section('estilos')
         body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 10px;
             color: #222;
             line-height: 1.15;
-        }
-        .formato {
-            border: 2px solid #0d6efd;
-            padding: 10px;
-            border-radius: 8px;
         }
         /* TITULOS */
         h2 {
@@ -57,6 +46,7 @@
             margin-bottom: 10px;
             position: relative;
         }
+        .timeline-divider { border: 0; border-top: 1px solid #bbb; margin: 10px 0; }
         .timeline-item::before {
             content: '';
             position: absolute;
@@ -67,49 +57,9 @@
             background: #0d6efd;
             border-radius: 50%;
         }
-        /* EVITAR CORTES */
-        * {
-            page-break-inside: avoid;
-        }
-    </style>
-</head>
-<body>
-    <div class="formato">
-        <!-- ================= ENCABEZADO ================= -->
-        <table style="border:none;width:100%;">
-            <tr>
-                <td style="border:none;width:20%;text-align:center;">
-                    <img src="{{ public_path('images/logo.png') }}"
-                        style="max-width:90px;max-height:90px;object-fit:contain;">
-                </td>
-                <td style="border:none;text-align:center;width:60%;">
-                    <h2 style="color:#0d6efd;">
-                        ORTHO CARE
-                    </h2>
-                    <p>
-                        Licenciado en Odontología – Cédula:
-                        <strong>8299663</strong><br>
-                        Especialidad en Ortodoncia y Ortopedia Maxilar –
-                        Cédula:
-                        <strong>12383864</strong><br>
-                        Tel:
-                        <strong>5510090611</strong>
-                    </p>
-                </td>
-                <td style="border:none;width:20%;text-align:right;">
-                    <strong>Fecha:</strong><br>
-                    {{ $fecha->format('d/m/Y') }}
-                </td>
-            </tr>
-        </table>
-        <hr>
-        <!-- ================= TITULO ================= -->
-        <div class="section" style="text-align:center;">
-            <h3>
-                TIMELINE CLÍNICO DE LIMPIEZA DENTAL
-            </h3>
-        </div>
-        <hr>
+@endsection
+
+@section('documento')
         <!-- ================= PACIENTE ================= -->
         <div class="section">
             <strong>Paciente:</strong>
@@ -180,12 +130,6 @@
                                         {{ $seguimiento->proxima_cita->format('d/m/Y') }}
                                     </div>
                                 @endif
-                                @if($seguimiento->observaciones)
-                                    <div>
-                                        <strong>Observaciones:</strong>
-                                        {{ $seguimiento->observaciones }}
-                                    </div>
-                                @endif
                             </td>
                             {{-- FIRMA --}}
                             <td style="width:25%;border:none;text-align:center;vertical-align:top;">
@@ -196,13 +140,18 @@
                                     <br><br>
                                     <img
                                         src="{{ $seguimiento->firma }}"
-                                        style="width:120px;height:auto;border:1px solid #bbb;padding:4px;border-radius:4px;">
+                                        style="max-width:120px;max-height:75px;border:1px solid #bbb;padding:4px;border-radius:4px;">
                                 @endif
                             </td>
                         </tr>
-                                                    <hr style="border:none;border-top:1px solid #bbb;margin:10px 0;">
 
                     </table>
+                    @if ($seguimiento->observaciones)
+                        <div class="texto-extenso"><strong>Observaciones:</strong> {{ $seguimiento->observaciones }}</div>
+                    @endif
+                    @unless ($loop->last)
+                        <hr class="timeline-divider">
+                    @endunless
                 </div>
                 @empty
                     <p class="text-muted">
@@ -226,8 +175,4 @@
         <p style="font-size:8px;text-align:center;color:#0d6efd;">
             Documento generado electrónicamente · ORTHO CARE · Expediente Clínico
         </p>
-    </div>
-</body>
-
-</html>
-
+@endsection

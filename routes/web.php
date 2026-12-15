@@ -6,6 +6,7 @@ use App\Http\Controllers\CitaController;
 use App\Http\Controllers\EvolucionClinicaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PacientePdfController;
+use App\Http\Controllers\ResumenClinicoController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\OrtodonciaController;
 use App\Http\Controllers\DashboardController;
@@ -60,6 +61,18 @@ Route::middleware('auth')->group(function () {
     // Historial
     Route::get('pacientes/{paciente}/historial', [PacienteController::class, 'historial'])
         ->name('pacientes.historial');
+
+    Route::get('resumenes-clinicos', [ResumenClinicoController::class, 'general'])->name('resumenes-clinicos.index');
+    Route::get('resumenes-clinicos/nuevo', [ResumenClinicoController::class, 'seleccionar'])->name('resumenes-clinicos.seleccionar');
+
+    Route::prefix('pacientes/{paciente}/resumenes')->name('pacientes.resumenes.')->group(function () {
+        Route::get('/', [ResumenClinicoController::class, 'index'])->name('index');
+        Route::get('/nuevo', [ResumenClinicoController::class, 'create'])->name('create');
+        Route::post('/', [ResumenClinicoController::class, 'store'])->name('store');
+        Route::post('/vista-previa', [ResumenClinicoController::class, 'vistaPrevia'])->name('vista-previa');
+        Route::get('/{resumen}/copiar', [ResumenClinicoController::class, 'copiar'])->whereNumber('resumen')->name('copiar');
+        Route::get('/{resumen}/pdf', [ResumenClinicoController::class, 'pdf'])->whereNumber('resumen')->name('pdf');
+    });
 
     // Calendario
     Route::get('calendario', [CitaController::class, 'calendario'])

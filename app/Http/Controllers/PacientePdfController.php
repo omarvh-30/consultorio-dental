@@ -7,7 +7,7 @@ use App\Models\Paciente;
 use App\Models\HistoriaOdontologica;
 use App\Models\TreatmentPlan;
 use App\Models\Ortodoncia;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\PdfClinico;
 use App\Models\Protesis;
 use App\Models\Limpieza;
 use Illuminate\Support\Str;
@@ -32,8 +32,7 @@ class PacientePdfController extends Controller
         abort_unless($cita->tienePdfClinico(), 404);
 
         $cita->loadCount(array_keys(Cita::SEGUIMIENTOS));
-        $pdf = Pdf::loadView('pacientes.pdf.cita', ['cita' => $cita, 'fecha' => now()])
-            ->setPaper('a4', 'portrait');
+        $pdf = PdfClinico::cargar('cita', ['cita' => $cita, 'fecha' => now()]);
         $paciente = Str::slug($cita->paciente->nombre) ?: 'paciente';
 
         return $this->renderPdf($pdf, "cita-{$cita->id}-{$paciente}.pdf");
@@ -67,7 +66,7 @@ class PacientePdfController extends Controller
             'paraPdf' => true,
         ])->render();
 
-        $pdf = Pdf::loadView('pacientes.pdf.odontograma', [
+        $pdf = PdfClinico::cargar('odontograma', [
             'paciente'       => $paciente,
             'odontograma'    => $odontograma,
             'historiaOdonto' => $historiaOdonto,
@@ -105,7 +104,7 @@ class PacientePdfController extends Controller
             return back()->with('error', 'El paciente no tiene plan de tratamiento');
         }
 
-        $pdf = Pdf::loadView('pacientes.pdf.plan-tratamiento', [
+        $pdf = PdfClinico::cargar('plan-tratamiento', [
             'paciente' => $paciente,
             'plan'     => $plan,
             'fecha'    => now(),
@@ -127,9 +126,9 @@ class PacientePdfController extends Controller
             'citas' => fn ($query) => $query->orderByRaw('COALESCE(fecha, created_at)')->oldest('id'),
         ])->loadSum('citas', 'pago');
 
-        $pdf = Pdf::loadView('pacientes.pdf.ortodoncia-timeline', [
+        $pdf = PdfClinico::cargar('ortodoncia-timeline', [
             'ortodoncia' => $ortodoncia
-        ])->setPaper('a4', 'portrait');
+        ]);
 
         $nombre = 'Timeline_Ortodoncia_' . $ortodoncia->paciente->nombre . '.pdf';
 
@@ -151,12 +150,12 @@ public function protesisTimelinePdf(Protesis $protesis)
     $esParcial = $protesis->estado !== 'finalizada';
 
     // 📄 Generar PDF
-    $pdf = Pdf::loadView('pacientes.pdf.protesis-timeline', [
+    $pdf = PdfClinico::cargar('protesis-timeline', [
         'protesis'  => $protesis,
         'paciente'  => $protesis->paciente,
         'fecha'     => now(),
         'esParcial' => $esParcial,
-    ])->setPaper('a4', 'portrait');
+    ]);
 
     // 📎 Nombre dinámico
     $estado = $esParcial ? 'Parcial' : 'Final';
@@ -191,7 +190,7 @@ public function limpiezasTimelinePdf(Limpieza $limpieza)
 
 
     // 📄 Generar PDF
-    $pdf = Pdf::loadView('pacientes.pdf.limpiezas-timeline', [
+    $pdf = PdfClinico::cargar('limpiezas-timeline', [
 
         'limpieza'      => $limpieza,
 
@@ -203,7 +202,7 @@ public function limpiezasTimelinePdf(Limpieza $limpieza)
 
         'fecha'         => now(),
 
-    ])->setPaper('a4', 'portrait');
+    ]);
 
 
 

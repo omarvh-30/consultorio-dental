@@ -1,10 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @page { margin: 15px 20px; }
+@extends('pacientes.pdf.formato-clinico', ['tituloPdf' => 'REGISTRO CLÍNICO DE LA CITA'])
 
+@section('estilos')
         body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 10px;
@@ -12,8 +8,6 @@
             line-height: 1.35;
         }
 
-        .formato { border: 2px solid #0d6efd; border-radius: 8px; padding: 10px; }
-        h1 { color: #0d6efd; font-size: 14px; text-align: center; }
         h2 { font-size: 13px; }
         h3 { color: #0d6efd; font-size: 12px; margin: 10px 0 6px; page-break-after: avoid; }
         hr { border: 0; border-top: 1px solid #bbb; }
@@ -24,15 +18,9 @@
         .texto, .nota dd { white-space: pre-line; overflow-wrap: break-word; }
         .firma { text-align: center; color: #555; page-break-inside: avoid; }
         .firma img { max-width: 170px; max-height: 65px; }
-    </style>
-</head>
-<body>
-<div class="formato">
-    @include('pacientes.pdf.encabezado-clinico')
-    <hr>
-    <h1>REGISTRO CLÍNICO DE LA CITA</h1>
-    <hr>
+@endsection
 
+@section('documento')
     <h3>Datos de la cita</h3>
     <dl>
         <dt>Paciente</dt>
@@ -76,6 +64,4 @@
     @endif
 
     @include('pacientes.pdf.aviso-clinico')
-</div>
-</body>
-</html>
+@endsection

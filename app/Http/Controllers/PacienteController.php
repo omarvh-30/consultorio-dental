@@ -14,7 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\PdfClinico;
 use App\Models\TreatmentCatalog;
 use App\Models\TreatmentPlan;
 use App\Models\TreatmentPlanItem;
@@ -438,13 +438,11 @@ public function exportarPdf(Paciente $paciente)
     });
 
 
-    $pdf = Pdf::loadView(
-        'pacientes.pdf.odontograma',
-        compact('paciente', 'odontograma', 'historiaOdonto', 'ultimaCita')
-    )
-    ->setPaper('A4', 'portrait')
-    ->setOption('isHtml5ParserEnabled', true)
-    ->setOption('isRemoteEnabled', true);
+    $svg = view('odontograma.svg', ['odontograma' => $odontograma, 'paciente' => $paciente, 'paraPdf' => true])->render();
+    $pdf = PdfClinico::cargar('odontograma', [
+        ...compact('paciente', 'odontograma', 'historiaOdonto', 'ultimaCita'),
+        'odontogramaImg' => 'data:image/svg+xml;base64,'.base64_encode($svg),
+    ]);
 
     return $pdf->download(
         'Expediente_Odontologico_' . $paciente->nombre . '.pdf'

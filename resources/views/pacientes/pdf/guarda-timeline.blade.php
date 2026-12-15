@@ -1,13 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
+@extends('pacientes.pdf.formato-clinico', ['tituloPdf' => 'SEGUIMIENTO CLÍNICO DE APARATO ORTOPÉDICO'])
 
-<style>
-@page {
-    margin: 15px 20px;
-}
-
+@section('estilos')
 body {
     font-family: DejaVu Sans, sans-serif;
     font-size: 10px;
@@ -15,11 +8,6 @@ body {
     line-height: 1.15;
 }
 
-.formato {
-    border: 2px solid #0d6efd;
-    padding: 10px;
-    border-radius: 8px;
-}
 
 /* ===== TITULOS ===== */
 h2 { font-size: 13px; margin-bottom: 3px; }
@@ -79,21 +67,10 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
     border-radius: 50%;
 }
 
-/* ===== EVITAR CORTES ===== */
-.timeline-item {
-    page-break-inside: avoid;
-}
 .observaciones { overflow-wrap: break-word; white-space: pre-wrap; }
-</style>
-</head>
-<body>
-<div class="formato">
-    @include('pacientes.pdf.encabezado-clinico')
-    <hr>
-    <div class="section" style="text-align:center;">
-        <h3>SEGUIMIENTO CLÍNICO DE APARATO ORTOPÉDICO</h3>
-    </div>
-    <hr>
+@endsection
+
+@section('documento')
     <div class="section">
         <strong>Paciente:</strong> {{ $guarda->paciente->nombre }}<br>
         <strong>Aparato:</strong> {{ $guarda->nombre_aparato }}<br>
@@ -132,9 +109,6 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
                                         <strong>{{ $paso->tipo === 'revision' ? 'Cobro de revisión' : 'Abono al aparato' }}:</strong>
                                         ${{ number_format((float) $paso->importe, 2) }}
                                     </div>
-                                    @if ($paso->observaciones)
-                                        <div class="observaciones"><strong>Observaciones:</strong> {{ $paso->observaciones }}</div>
-                                    @endif
                                 </div>
                             </td>
                             <td style="width:25%;border:none;text-align:center;vertical-align:top;">
@@ -144,6 +118,9 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
                             </td>
                         </tr>
                     </table>
+                    @if ($paso->observaciones)
+                        <div class="texto-extenso"><strong>Observaciones:</strong> {{ $paso->observaciones }}</div>
+                    @endif
                     <hr class="timeline-divider">
                 </div>
             @empty
@@ -152,6 +129,4 @@ h3 { font-size: 12px; margin-bottom: 4px; color:#0d6efd; }
         </div>
     </div>
     @include('pacientes.pdf.aviso-clinico')
-</div>
-</body>
-</html>
+@endsection

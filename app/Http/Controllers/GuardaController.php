@@ -7,7 +7,7 @@ use App\Models\GuardaSeguimiento;
 use App\Models\Paciente;
 use App\Rules\FirmaPng;
 use App\Support\ConsultaAgenda;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\PdfClinico;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -151,8 +151,7 @@ class GuardaController extends Controller
         $nombre = Str::slug($guarda->paciente->nombre) ?: $guarda->paciente_id;
         $archivo = "aparato-{$nombre}-{$guarda->id}.pdf";
 
-        $pdf = Pdf::loadView('pacientes.pdf.guarda-timeline', ['guarda' => $guarda, 'fecha' => now()])
-            ->setPaper('a4', 'portrait');
+        $pdf = PdfClinico::cargar('guarda-timeline', ['guarda' => $guarda, 'fecha' => now()]);
 
         return $request->boolean('view') ? $pdf->stream($archivo) : $pdf->download($archivo);
     }

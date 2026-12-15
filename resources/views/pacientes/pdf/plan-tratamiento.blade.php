@@ -1,13 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
+@extends('pacientes.pdf.formato-clinico', ['tituloPdf' => 'PLAN DE TRATAMIENTO ODONTOLÓGICO', 'formatoFechaPdf' => 'd/m/Y H:i'])
 
-<style>
-@page {
-    margin: 15px 20px;
-}
-
+@section('estilos')
 body {
     font-family: DejaVu Sans, sans-serif;
     font-size: 10px;
@@ -15,11 +8,6 @@ body {
     line-height: 1.15;
 }
 
-.formato {
-    border: 2px solid #0d6efd;
-    padding: 10px;
-    border-radius: 8px;
-}
 
 /* ===== TITULOS ===== */
 h2 { font-size: 13px; margin-bottom: 3px; }
@@ -57,57 +45,9 @@ p {
     border: 1px solid #ccc;
     padding: 3px;
 }
+@endsection
 
-/* ===== EVITAR CORTES ===== */
-* {
-    page-break-inside: avoid;
-}
-</style>
-</head>
-
-<body>
-
-<div class="formato">
-
-<!-- ===== ENCABEZADO ===== -->
-<table style="border:none;">
-<tr>
-<td style="border:none; width:20%; text-align:center;">
-    <img src="{{ public_path('images/logo.png') }}"
-     style="
-        max-width:100px;
-        max-height:100px;
-        object-fit:contain;
-        display:block;
-        margin:auto;
-     ">
-</td>
-
-<td style="border:none; text-align:center; width:60%;">
-    <h2 style="color:#0d6efd;">ORTHO CARE</h2>
-    <p>
-        Licenciado en Odontología – Cédula: <strong>8299663</strong><br>
-        Especialidad en Ortodoncia y Ortopedia Maxilar – Cédula: <strong>12383864</strong><br>
-        Tel: <strong>5510090611</strong>
-    </p>
-</td>
-
-<td style="border:none; width:20%; text-align:right;">
-    <strong>Fecha:</strong><br>
-    {{ now()->timezone('America/Mexico_City')->format('d/m/Y H:i') }}
-</td>
-</tr>
-</table>
-
-<hr>
-
-<!-- ===== TITULO DOCUMENTO ===== -->
-<div class="section" style="text-align:center;">
-    <h3 style="color:#0d6efd;">PLAN DE TRATAMIENTO ODONTOLÓGICO</h3>
-</div>
-
-<hr>
-
+@section('documento')
 <!-- ===== DATOS PACIENTE ===== -->
 <div class="section">
     <strong>Nombre del Paciente:</strong> {{ $paciente->nombre }}<br>
@@ -211,7 +151,4 @@ Los datos personales, clínicos y financieros contenidos en este documento son t
 <p style="font-size:8px; text-align:center; color:#0d6efd;">
 Documento generado electrónicamente · ORTHO CARE · Expediente Clínico
 </p>
-
-</div>
-</body>
-</html>
+@endsection

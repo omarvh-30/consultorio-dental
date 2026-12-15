@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Odontograma;
 
 class Paciente extends Model
@@ -42,6 +43,11 @@ class Paciente extends Model
     public function grupo(): BelongsTo
     {
         return $this->belongsTo(GrupoPaciente::class, 'grupo_paciente_id');
+    }
+
+    public function resumenesClinicos(): HasMany
+    {
+        return $this->hasMany(ResumenClinico::class);
     }
 
     public function imagenesClinicas()
