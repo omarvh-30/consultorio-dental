@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Cita extends Model
 {
+    public const ESTADOS = [
+        'programada' => 'Programada',
+        'atendida' => 'Atendida',
+        'cancelada' => 'Cancelada',
+    ];
+
     public const SEGUIMIENTOS = [
         'ortodoncia' => 'Ortodoncia',
         'protesis' => 'Prótesis',

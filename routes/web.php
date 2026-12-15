@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\AgendaSuscripcionController;
 use App\Http\Controllers\PacienteController;
+use App\Http\Controllers\GrupoPacienteController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\EvolucionClinicaController;
 use App\Http\Controllers\ProfileController;
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function () {
         ->name('profile.password.update');
 
     // Recursos principales
+    Route::resource('pacientes/grupos', GrupoPacienteController::class)
+        ->only(['index', 'create', 'store', 'edit', 'update'])
+        ->parameters(['grupos' => 'grupoPaciente'])
+        ->names('pacientes.grupos');
     Route::resource('pacientes', PacienteController::class);
     Route::resource('citas', CitaController::class);
 

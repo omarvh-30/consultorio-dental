@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cita;
+use App\Models\GrupoPaciente;
 use App\Models\Paciente;
 use App\Models\ImagenClinica;
 use App\Support\ArchivosClinicos;
@@ -28,6 +29,7 @@ class PacienteController extends Controller
      */
     public function index(Request $request)
     {
+        $grupos = GrupoPaciente::orderBy('nombre')->get();
         $tipos = [
             'general' => 'Consulta general',
             'ortodoncia' => 'Ortodoncia',
@@ -37,12 +39,19 @@ class PacienteController extends Controller
         $filtros = array_filter($request->validate([
             'q' => ['nullable', 'string', 'max:255'],
             'tipo' => ['nullable', Rule::in(array_keys($tipos))],
+            'grupo' => ['nullable', Rule::in([...$grupos->modelKeys(), 'sin-grupo'])],
             'nombre' => ['nullable', 'string', 'max:255'],
             'telefono' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'string', 'max:255'],
         ]), fn ($valor) => $valor !== null && $valor !== '');
 
-        $query = Paciente::query();
+        $query = Paciente::with('grupo');
+
+        if (($filtros['grupo'] ?? null) === 'sin-grupo') {
+            $query->whereNull('grupo_paciente_id');
+        } elseif (isset($filtros['grupo'])) {
+            $query->where('grupo_paciente_id', $filtros['grupo']);
+        }
 
         if (isset($filtros['q'])) {
             $termino = '%' . $filtros['q'] . '%';
@@ -66,9 +75,9 @@ class PacienteController extends Controller
             default => null,
         };
 
-        $pacientes = $query->orderBy('nombre')->get();
+        $pacientes = $query->orderBy('nombre')->orderBy('id')->get();
 
-        $vista = view('pacientes.index', compact('pacientes', 'filtros', 'tipos'));
+        $vista = view('pacientes.index', compact('pacientes', 'filtros', 'tipos', 'grupos'));
 
         return $request->boolean('_listado') ? $vista->fragments() : $vista;
     }
@@ -78,7 +87,9 @@ class PacienteController extends Controller
      */
     public function create()
     {
-        return view('pacientes.create');
+        $grupos = GrupoPaciente::orderBy('nombre')->get();
+
+        return view('pacientes.create', compact('grupos'));
     }
 
     /**
@@ -88,6 +99,7 @@ class PacienteController extends Controller
     {
         $request->validate([
             'nombre' => 'required|string|max:255',
+            'grupo_paciente_id' => 'nullable|integer|exists:grupos_pacientes,id',
         'es_guardas' => 'sometimes|boolean',
             'telefono' => 'nullable|string|max:50',
             'email' => 'nullable|email',
@@ -135,7 +147,9 @@ class PacienteController extends Controller
      */
     public function edit(Paciente $paciente)
     {
-        return view('pacientes.edit', compact('paciente'));
+        $grupos = GrupoPaciente::orderBy('nombre')->get();
+
+        return view('pacientes.edit', compact('paciente', 'grupos'));
     }
 
     /**
@@ -145,6 +159,7 @@ class PacienteController extends Controller
     {
         $request->validate([
         'nombre' => 'required|string|max:255',
+        'grupo_paciente_id' => 'nullable|integer|exists:grupos_pacientes,id',
         'es_guardas' => 'sometimes|boolean',
         'telefono' => 'nullable|string|max:50',
         'email' => 'nullable|email',

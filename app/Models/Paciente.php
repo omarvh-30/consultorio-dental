@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Odontograma;
 
 class Paciente extends Model
 {
     protected $fillable = [
         'nombre',
+        'grupo_paciente_id',
         'telefono',
         'email',
         'fecha_nacimiento',
@@ -36,6 +38,11 @@ class Paciente extends Model
         'es_protesis',
         'es_guardas',
     ];
+
+    public function grupo(): BelongsTo
+    {
+        return $this->belongsTo(GrupoPaciente::class, 'grupo_paciente_id');
+    }
 
     public function imagenesClinicas()
     {

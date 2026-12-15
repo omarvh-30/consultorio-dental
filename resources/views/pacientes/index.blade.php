@@ -13,9 +13,14 @@
             <div class="subtitle">Gestión clínica dental</div>
         </div>
 
-        <a href="{{ route('pacientes.create') }}" class="btn btn-primary shadow-sm">
-            <i class="bi bi-person-plus"></i> Nuevo paciente
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('pacientes.grupos.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-people" aria-hidden="true"></i> Grupos
+            </a>
+            <a href="{{ route('pacientes.create') }}" class="btn btn-primary shadow-sm">
+                <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo paciente
+            </a>
+        </div>
     </div>
 
     {{-- ===== ALERTA ===== --}}
@@ -27,9 +32,11 @@
     @endif
 
     @php
+        $grupoActivo = $filtros['grupo'] ?? '';
         $filtrosActivos = array_intersect_key([
             'q' => 'Búsqueda: ' . ($filtros['q'] ?? ''),
             'tipo' => 'Tipo: ' . ($tipos[$filtros['tipo'] ?? ''] ?? ''),
+            'grupo' => $grupoActivo === 'sin-grupo' ? 'Sin grupo' : 'Grupo: ' . $grupos->firstWhere('id', $grupoActivo)?->nombre,
             'nombre' => 'Nombre: ' . ($filtros['nombre'] ?? ''),
             'telefono' => 'Teléfono: ' . ($filtros['telefono'] ?? ''),
             'email' => 'Correo: ' . ($filtros['email'] ?? ''),
@@ -56,6 +63,17 @@
                 @endforeach
             </select>
         </div>
+
+        <div class="list-search__field">
+            <label for="pacientes-grupo" class="form-label small fw-semibold mb-1">Grupo</label>
+            <select id="pacientes-grupo" name="grupo" class="form-select">
+                <option value="">Todos los grupos</option>
+                <option value="sin-grupo" @selected($grupoActivo === 'sin-grupo')>Sin grupo</option>
+                @foreach ($grupos as $grupo)
+                    <option value="{{ $grupo->id }}" @selected((string) $grupoActivo === (string) $grupo->id)>{{ $grupo->nombre }}</option>
+                @endforeach
+            </select>
+        </div>
     </x-list-search>
 
     @fragment('resultados-busqueda')
@@ -72,12 +90,15 @@
             <tbody role="rowgroup">
                 @forelse ($pacientes as $paciente)
                     <tr role="row">
-                        <td class="record-table__title" role="cell">
-                            <div class="record-identity">
-                                <x-record-avatar :name="$paciente->nombre" />
-                                <a href="{{ route('pacientes.show', $paciente) }}" class="record-identity__name">
-                                    {{ $paciente->nombre }}
-                                </a>
+                        <td class="record-table__title align-top" role="cell">
+                            <div class="paciente-identidad-listado">
+                                <div class="record-identity">
+                                    <x-record-avatar :name="$paciente->nombre" />
+                                    <a href="{{ route('pacientes.show', $paciente) }}" class="record-identity__name text-break">
+                                        {{ $paciente->nombre }}
+                                    </a>
+                                </div>
+                                <x-patient-group-badge :group="$paciente->grupo" />
                             </div>
                         </td>
                         <td class="record-table__contact" role="cell">

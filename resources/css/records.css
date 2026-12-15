@@ -184,6 +184,41 @@
 .record-pill--danger { --record-pill-color: var(--record-danger); }
 .record-pill--guarda { --record-pill-color: var(--guarda-acento); }
 
+.paciente-identidad-listado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.paciente-identidad-listado > .record-pill {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: min(12rem, 44%);
+}
+
+.grupo-paciente-etiqueta {
+    align-items: center;
+    border-radius: 999px;
+    border-color: color-mix(in srgb, var(--grupo-color) 55%, var(--border-soft));
+    background: color-mix(in srgb, var(--grupo-color) 17%, var(--bg-card));
+    color: var(--text-main);
+}
+
+#grupo-color {
+    width: 4rem;
+    height: 2.75rem;
+}
+
+.grupo-paciente-muestra {
+    flex: 0 0 .55rem;
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: var(--grupo-color);
+    border: 1px solid color-mix(in srgb, var(--text-main) 35%, var(--grupo-color));
+}
+
 .record-table__actions {
     width: 1%;
 }

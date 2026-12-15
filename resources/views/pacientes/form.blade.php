@@ -2,10 +2,25 @@
     <h2 id="paciente-form-datos"><i class="bi bi-person-vcard" aria-hidden="true"></i> Datos generales y contacto</h2>
     <div class="record-panel__body">
         <div class="row g-3">
-            <div class="col-12">
+            <div class="col-sm-7">
                 <label for="paciente-nombre" class="form-label">Nombre completo (obligatorio)</label>
                 <input id="paciente-nombre" type="text" name="nombre" class="form-control" maxlength="255"
                        value="{{ old('nombre', $paciente->nombre ?? '') }}" required>
+            </div>
+
+            <div class="col-sm-5">
+                <label for="paciente-grupo" class="form-label">Grupo</label>
+                <select id="paciente-grupo" name="grupo_paciente_id" class="form-select">
+                    <option value="">Sin grupo</option>
+                    @foreach ($grupos as $grupo)
+                        <option value="{{ $grupo->id }}" @selected((string) old('grupo_paciente_id', $paciente->grupo_paciente_id ?? '') === (string) $grupo->id)>
+                            {{ $grupo->nombre }}
+                        </option>
+                    @endforeach
+                </select>
+                @if ($grupos->isEmpty())
+                    <p class="form-text mb-0">Crea el primer grupo desde Pacientes → Grupos.</p>
+                @endif
             </div>
 
             <div class="col-sm-6">

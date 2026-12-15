@@ -182,6 +182,9 @@ class CitaController extends Controller
         $fechaAgenda = ConsultaAgenda::fecha($request->query('fecha'));
         $vista = $request->query('vista');
         $vistaAgenda = in_array($vista, ConsultaAgenda::VISTAS, true) ? $vista : null;
+        $estadoAgenda = $request->validate([
+            'estado' => ['nullable', Rule::in(array_keys(Cita::ESTADOS))],
+        ])['estado'] ?? null;
 
         $usuario = $request->user();
         $enlaceAgenda = $usuario->agenda_token ? route('citas.suscripcion.archivo', [
@@ -195,15 +198,18 @@ class CitaController extends Controller
             : null;
 
         return response()->view('citas.calendario', compact(
-            'fechaAgenda', 'vistaAgenda', 'enlaceAgenda', 'claveAgenda', 'enlaceAgendaConDetalles',
+            'fechaAgenda', 'vistaAgenda', 'estadoAgenda', 'enlaceAgenda', 'claveAgenda', 'enlaceAgendaConDetalles',
         ))
             ->header('Cache-Control', 'private, no-store')
             ->header('Referrer-Policy', 'no-referrer');
     }
 
-    public function citasJson()
+    public function citasJson(Request $request)
     {
-        $citas = Cita::with('paciente')->get();
+        $estado = $request->validate([
+            'estado' => ['nullable', Rule::in(array_keys(Cita::ESTADOS))],
+        ])['estado'] ?? null;
+        $citas = Cita::with('paciente')->when($estado, fn ($query) => $query->where('estado', $estado))->get();
 
         return response()->json(
             $citas->map(function ($cita) {

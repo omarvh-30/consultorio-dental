@@ -714,6 +714,15 @@ input:is([type="date"], [type="datetime-local"]):not(:disabled, [readonly]) {
         flex: 1;
     }
 
+    #buscar-pacientes {
+        grid-template-columns: minmax(0, 1fr) minmax(19rem, 28rem);
+    }
+
+    #buscar-pacientes .list-search__fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .list-search:not(.list-search--simple) .list-search__fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(12rem, 1fr));

@@ -3,22 +3,28 @@ function enhanceSearch(form) {
     const summary = document.getElementById(`${form.id}-resumen`);
     const results = document.getElementById(`${form.id}-resultados`);
     const status = document.getElementById(`${form.id}-estado`);
-    let renderedTerm = input.value.trim();
+    const actions = document.getElementById(`${form.id}-acciones`);
+    const exactDate = form.elements.fecha;
+    let renderedUrl = new URL(window.location.href);
+    renderedUrl.searchParams.sort();
     let timer;
     let pending;
 
-    async function updateResults(term) {
+    function filterUrl() {
+        const url = new URL(form.action);
+        for (const [name, value] of new FormData(form)) {
+            const trimmed = value.trim();
+            if (trimmed) url.searchParams.set(name, trimmed);
+        }
+        url.searchParams.sort();
+        return url;
+    }
+
+    async function updateResults(url) {
         const controller = new AbortController();
         pending = controller;
         results.setAttribute('aria-busy', 'true');
         status.textContent = 'Buscando…';
-
-        const url = new URL(window.location.href);
-        if (term) {
-            url.searchParams.set('q', term);
-        } else {
-            url.searchParams.delete('q');
-        }
 
         const requestUrl = new URL(url);
         requestUrl.searchParams.set('_listado', '1');
@@ -35,8 +41,10 @@ function enhanceSearch(form) {
 
             summary.replaceChildren(...nextSummary.childNodes);
             results.replaceChildren(...nextResults.childNodes);
+            const nextActions = actions && page.getElementById(actions.id);
+            if (nextActions) actions.replaceChildren(...nextActions.childNodes);
             window.history.replaceState(window.history.state, '', url);
-            renderedTerm = term;
+            renderedUrl = url;
             status.textContent = '';
         } catch {
             if (!controller.signal.aborted) {
@@ -50,20 +58,33 @@ function enhanceSearch(form) {
         }
     }
 
-    function scheduleSearch(event) {
+    function scheduleSearch(delay) {
         clearTimeout(timer);
         pending?.abort();
         status.textContent = '';
-        if (event.isComposing) return;
-
-        const term = input.value.trim();
-        if (term !== renderedTerm) {
-            timer = setTimeout(() => updateResults(term), 300);
-        }
+        results.removeAttribute('aria-busy');
+        const url = filterUrl();
+        if (url.href === renderedUrl.href) return;
+        if (delay) timer = setTimeout(() => updateResults(url), delay);
+        else updateResults(url);
     }
 
-    input.addEventListener('input', scheduleSearch);
-    input.addEventListener('compositionend', scheduleSearch);
+    input.addEventListener('input', event => {
+        if (!event.isComposing) scheduleSearch(300);
+    });
+    input.addEventListener('compositionend', () => scheduleSearch(300));
+    form.addEventListener('change', ({ target }) => {
+        if (!target.matches('select, input[type="date"], input[type="radio"]')) return;
+
+        if (exactDate && target.name === 'periodo') exactDate.value = '';
+        if (target === exactDate) {
+            for (const period of form.querySelectorAll('input[name="periodo"]')) {
+                period.checked = !exactDate.value && !period.value;
+            }
+        }
+
+        scheduleSearch(0);
+    });
     form.addEventListener('submit', () => {
         clearTimeout(timer);
         pending?.abort();

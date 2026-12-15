@@ -12,16 +12,18 @@
             </h1>
         </div>
 
-        <div class="d-flex flex-wrap gap-2">
+        @fragment('acciones-busqueda')
+        <div class="d-flex flex-wrap gap-2" id="buscar-citas-acciones">
             @include('citas.partials.vistas-agenda', [
                 'vistaActual' => 'lista',
-                'urlCalendario' => route('citas.calendario', ['fecha' => $filtros['fecha'] ?? null]),
+                'urlCalendario' => route('citas.calendario', array_intersect_key($filtros, array_flip(['fecha', 'estado']))),
                 'urlLista' => route('citas.index', $filtros),
             ])
             <a href="{{ route('citas.create', ['agenda_origen' => 'lista', 'agenda_filtros' => $filtros]) }}" class="btn btn-outline-primary">
                 <i class="bi bi-calendar-plus" aria-hidden="true"></i> Nueva cita
             </a>
         </div>
+        @endfragment
     </div>
 
     {{-- ===== ALERTA ===== --}}

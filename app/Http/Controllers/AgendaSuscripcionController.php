@@ -100,13 +100,15 @@ class AgendaSuscripcionController extends Controller
         ];
 
         $consulta = Cita::query()
-            ->where('estado', 'programada')
-            ->where('fecha_hora', '>=', today())
             ->orderBy('fecha_hora')
             ->orderBy('id')
             ->select('id', 'fecha_hora', 'created_at', 'updated_at');
         if ($conDetalles) {
-            $consulta->addSelect('paciente_id', 'motivo')->with('paciente:id,nombre');
+            $consulta->whereIn('estado', array_keys(Cita::ESTADOS))
+                ->addSelect('paciente_id', 'motivo', 'estado')
+                ->with(['paciente:id,nombre,grupo_paciente_id', 'paciente.grupo:id,nombre']);
+        } else {
+            $consulta->where('estado', 'programada')->where('fecha_hora', '>=', today());
         }
 
         $formato = 'Ymd\THis\Z';
@@ -115,10 +117,6 @@ class AgendaSuscripcionController extends Controller
             $uid = substr(hash_hmac('sha256', (string) $cita->id, $clave), 0, 40);
             $inicio = $cita->fecha_hora->utc();
             $actualizada = ($cita->updated_at ?? $cita->created_at ?? $cita->fecha_hora)->utc();
-            $titulo = $conDetalles && $cita->paciente
-                ? $cita->paciente->nombre.' — '.$cita->motivo
-                : 'Cita del consultorio';
-
             array_push(
                 $lineas,
                 'BEGIN:VEVENT',
@@ -127,10 +125,24 @@ class AgendaSuscripcionController extends Controller
                 'LAST-MODIFIED:'.$actualizada->format($formato),
                 'DTSTART:'.$inicio->format($formato),
                 'DURATION:PT30M',
-                $this->tituloIcs($titulo),
                 'CLASS:PRIVATE',
-                'END:VEVENT',
             );
+            if ($conDetalles) {
+                $nombre = $cita->paciente?->nombre ?? 'Paciente';
+                $grupo = $cita->paciente?->grupo?->nombre ?? 'Sin grupo';
+                $estado = Cita::ESTADOS[$cita->estado];
+
+                $lineas[] = $this->textoIcs('SUMMARY', "$nombre — $grupo — $estado");
+                if (filled($cita->motivo)) {
+                    $lineas[] = $this->textoIcs('DESCRIPTION', $cita->motivo);
+                }
+                if ($cita->estado !== 'programada') {
+                    $lineas[] = 'TRANSP:TRANSPARENT';
+                }
+            } else {
+                $lineas[] = 'SUMMARY:Cita del consultorio';
+            }
+            $lineas[] = 'END:VEVENT';
         }
 
         $lineas[] = 'END:VCALENDAR';
@@ -140,9 +152,9 @@ class AgendaSuscripcionController extends Controller
         ]);
     }
 
-    private function tituloIcs(string $titulo): string
+    private function textoIcs(string $propiedad, string $valor): string
     {
-        $texto = 'SUMMARY:'.strtr($titulo, ["\\" => "\\\\", "\r\n" => '\\n', "\r" => '\\n', "\n" => '\\n', ';' => '\\;', ',' => '\\,']);
+        $texto = $propiedad.':'.strtr($valor, ["\\" => "\\\\", "\r\n" => '\\n', "\r" => '\\n', "\n" => '\\n', ';' => '\\;', ',' => '\\,']);
         $lineas = [];
 
         while (strlen($texto) > 75) {

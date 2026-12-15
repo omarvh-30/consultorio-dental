@@ -20,4 +20,10 @@ test('la agenda recibe la fecha, el estado y el motivo de cada cita', function (
         ->assertJsonPath('0.url', route('citas.show', $cita))
         ->assertJsonPath('0.extendedProps.estado', 'atendida')
         ->assertJsonPath('0.extendedProps.motivo', 'Control de prótesis');
+
+    $this->getJson(route('citas.json', ['estado' => 'programada']))->assertOk()->assertJsonCount(0);
+    $this->getJson(route('citas.json', ['estado' => 'atendida']))->assertOk()->assertJsonCount(1);
+    $this->get(route('citas.index', ['_listado' => 1, 'estado' => 'atendida']))
+        ->assertOk()
+        ->assertSee(route('citas.calendario', ['estado' => 'atendida']));
 });

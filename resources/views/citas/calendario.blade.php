@@ -11,7 +11,7 @@
             @include('citas.partials.vistas-agenda', [
                 'vistaActual' => 'calendario',
                 'urlCalendario' => route('citas.calendario', array_filter(['fecha' => $fechaAgenda, 'vista' => $vistaAgenda])),
-                'urlLista' => route('citas.index', array_filter(['fecha' => $fechaAgenda])),
+                'urlLista' => route('citas.index', array_filter(['fecha' => $fechaAgenda, 'estado' => $estadoAgenda])),
             ])
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#agenda-iphone">
                 <i class="bi bi-phone me-1" aria-hidden="true"></i> Agenda en iPhone
@@ -28,11 +28,22 @@
 
     <div class="agenda-panel card shadow-soft">
         <div class="card-body">
-            <ul class="agenda-legend list-unstyled d-flex flex-wrap gap-3 mb-3" aria-label="Estados de las citas">
-                <li class="agenda-programada">Programada</li>
-                <li class="agenda-atendida">Atendida</li>
-                <li class="agenda-cancelada">Cancelada</li>
-            </ul>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <ul class="agenda-legend list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Estados de las citas">
+                    @foreach (\App\Models\Cita::ESTADOS as $valor => $nombre)
+                        <li class="agenda-{{ $valor }}">{{ $nombre }}</li>
+                    @endforeach
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="agenda-estado" class="form-label small mb-0">Estado</label>
+                    <select id="agenda-estado" class="form-select form-select-sm" aria-controls="calendar">
+                        <option value="">Todos los estados</option>
+                        @foreach (\App\Models\Cita::ESTADOS as $valor => $nombre)
+                            <option value="{{ $valor }}" @selected($estadoAgenda === $valor)>{{ $nombre }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
             <p id="agenda-error" class="alert alert-danger mb-3" role="alert" hidden>
                 No se pudieron cargar las citas. Vuelve a intentar recargando la página.
             </p>
@@ -52,7 +63,7 @@
             <div class="modal-body">
                 <p>Suscríbete una vez. Las nuevas citas, los cambios de hora y las cancelaciones se reflejan cuando Calendario consulta de nuevo el enlace. Las citas se gestionan en el sistema.</p>
 
-                <h3 class="h6">Con nombre y motivo</h3>
+                <h3 class="h6">Con detalles de la cita</h3>
                 @if ($enlaceAgendaConDetalles)
                     <details class="mb-3" @if (session('mostrar_agenda_iphone')) open @endif>
                         <summary>Ver enlace y credenciales para iPhone</summary>
@@ -71,7 +82,7 @@
                         <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar agenda con detalles</button>
                     </form>
                 @else
-                    <p class="small text-muted">Calendario mostrará el nombre del paciente y el motivo. Esta suscripción usa su propia contraseña.</p>
+                    <p class="small text-muted">Calendario mostrará el nombre, el grupo y el estado de la cita, con el motivo en la descripción. Esta suscripción usa su propia contraseña.</p>
                     <form method="POST" action="{{ route('citas.suscripcion.detalles.activar') }}">
                         @csrf
                         <label for="clave-suscripcion" class="form-label">Contraseña para el calendario (opcional)</label>
@@ -361,16 +372,13 @@
             return;
         }
 
-        const statusLabels = {
-            programada: 'Programada',
-            atendida: 'Atendida',
-            cancelada: 'Cancelada',
-        };
+        const statusLabels = @js(\App\Models\Cita::ESTADOS);
         const compactScreen = window.matchMedia('(max-width: 767.98px)').matches;
         const timeFormat = { hour: '2-digit', minute: '2-digit', hour12: false };
 
         const panel = document.getElementById('agenda-cita');
         const enlaceLista = document.querySelector('[aria-label="Vistas de la agenda"] a:last-child');
+        const filtroEstado = document.getElementById('agenda-estado');
         const enlaceAlta = document.getElementById('agenda-nueva-cita');
         const consulta = document.getElementById('agenda-cita-consulta');
         const fechaLocal = fecha => [
@@ -380,7 +388,10 @@
         ].join('-');
         const conParametros = (href, parametros) => {
             const url = new URL(href);
-            Object.entries(parametros).forEach(([clave, valor]) => url.searchParams.set(clave, valor));
+            Object.entries(parametros).forEach(([clave, valor]) => {
+                if (valor) url.searchParams.set(clave, valor);
+                else url.searchParams.delete(clave);
+            });
             return url.href;
         };
 
@@ -396,7 +407,10 @@
                 right: 'dayGridMonth,timeGridWeek,timeGridDay',
             },
             buttonText: { today: 'Hoy', month: 'Mes', week: 'Semana', day: 'Día' },
-            events: @js(route('citas.json')),
+            events: {
+                url: @js(route('citas.json')),
+                extraParams: () => filtroEstado.value ? { estado: filtroEstado.value } : {},
+            },
             loading(isLoading) {
                 if (isLoading) error.hidden = true;
             },
@@ -420,7 +434,7 @@
 
             datesSet({ view }) {
                 const fecha = fechaLocal(view.calendar.getDate());
-                enlaceLista.href = conParametros(enlaceLista.href, { fecha });
+                enlaceLista.href = conParametros(enlaceLista.href, { fecha, estado: filtroEstado.value });
                 enlaceAlta.href = conParametros(enlaceAlta.href, { agenda_fecha: fecha, agenda_vista: view.type });
             },
             eventClick({ event, jsEvent, view }) {
@@ -478,6 +492,12 @@
             },
         });
 
+        filtroEstado.addEventListener('change', () => {
+            const estado = filtroEstado.value;
+            window.history.replaceState(window.history.state, '', conParametros(window.location.href, { estado }));
+            enlaceLista.href = conParametros(enlaceLista.href, { estado });
+            calendar.refetchEvents();
+        });
         calendar.render();
     });
 </script>
